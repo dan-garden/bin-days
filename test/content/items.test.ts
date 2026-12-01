@@ -46,9 +46,12 @@ describe('written pages', () => {
     ['/docs', '/openapi.json', '/llms.txt', '/data/bin-collections.csv'].includes(path) ||
     path.startsWith('/v1/');
 
-  it('each have a share image (run `npm run build:covers` after adding one)', () => {
-    for (const article of ARTICLES.values())
-      expect(existsSync(`web/public${coverPath(article)}`), article.path).toBe(true);
+  it('each have a share image, as do councils and states (run `npm run build:covers`)', () => {
+    const pages = [...ARTICLES.values(), ...councilPaths].map((page) =>
+      typeof page === 'string' ? page : page.path,
+    );
+    for (const path of pages)
+      expect(existsSync(`web/public${coverPath({ path })}`), path).toBe(true);
   });
 
   it('have titles and descriptions that fit in search results', () => {

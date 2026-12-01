@@ -1,4 +1,4 @@
-import { binsOf, lidColour } from '../../councils/bins.js';
+import { BINS_CHECKED, binsOf, lidColour } from '../../councils/bins.js';
 import { ALL_COUNCILS } from '../../councils/index.js';
 import { statePath } from '../../councils/names.js';
 import { binStats, FREQUENCIES, STAT_BINS, type StatBin } from '../../councils/stats.js';
@@ -8,8 +8,8 @@ import { markdownToHtml } from '../markdown.js';
 
 export const DATA_PATH = '/data/bin-collections';
 export const DATA_CSV = `${DATA_PATH}.csv`;
-/** When `npm run build:bins` last asked every council; update it with each run. */
-const CHECKED = '2026-11-26';
+/** When `npm run build:bins` last asked every council. */
+const CHECKED = BINS_CHECKED;
 
 const NAMES: Record<StatBin, string> = {
   general: 'General waste',
