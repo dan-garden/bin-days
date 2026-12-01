@@ -1,5 +1,7 @@
-import { statePath } from '../../../councils/names.js';
+import { STATE_NAMES, statePath } from '../../../councils/names.js';
+import { STATE_FACTS } from '../../../places/states.js';
 import type { Article } from '../../articles.js';
+import { table } from '../../charts.js';
 import { hierarchy, tipCards } from '../../illustrations.js';
 import { markdownToHtml as md } from '../../markdown.js';
 
@@ -73,21 +75,15 @@ In Western Australia, the WasteSorted campaign asks everyone to **"Be a GREAT So
 ## Earn 10 cents a can
 
 Every state and territory now pays **10 cents** for most empty drink cans and bottles you take to a refund point. Some families collect them to save up, and lots of schools collect them to raise money. The schemes started at different times:`),
-    `<div class="table-scroll"><table><thead><tr><th>State or territory</th><th>Scheme</th><th>Started</th></tr></thead><tbody>${[
-      ['SA', 'South Australia', 'Container deposit scheme', '1977, the first in Australia'],
-      ['NT', 'Northern Territory', 'Container deposit scheme', '2012'],
-      ['NSW', 'New South Wales', 'Return and Earn', 'December 2017'],
-      ['ACT', 'ACT', 'ACT container deposit scheme', 'June 2018'],
-      ['QLD', 'Queensland', 'Containers for Change', 'November 2018'],
-      ['WA', 'Western Australia', 'Containers for Change', '2020'],
-      ['VIC', 'Victoria', 'CDS Vic', '1 November 2023'],
-      ['TAS', 'Tasmania', 'Recycle Rewards', '1 May 2025'],
-    ]
-      .map(
-        ([code, name, scheme, start]) =>
-          `<tr><td>${code === 'NT' ? name : `<a href="${statePath(code as string)}">${name}</a>`}</td><td>${scheme}</td><td>${start}</td></tr>`,
-      )
-      .join('')}</tbody></table></div>`,
+    table(
+      ['State or territory', 'Scheme', 'Started'],
+      (['SA', 'NT', 'NSW', 'ACT', 'QLD', 'WA', 'VIC', 'TAS'] as const).map((state) => [
+        // There's no NT state page yet: no NT council is covered.
+        state === 'NT' ? STATE_NAMES[state] : { text: STATE_NAMES[state], href: statePath(state) },
+        STATE_FACTS[state].scheme.name,
+        STATE_FACTS[state].scheme.started,
+      ]),
+    ),
     md(`
 In New South Wales alone, people have returned nearly **17 billion** containers through Return and Earn. [Which drink containers earn a refund](/which-bin/container-deposit-scheme)
 

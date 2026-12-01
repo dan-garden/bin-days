@@ -66,8 +66,23 @@ describe('website pages', () => {
     expect(body).toContain('<h1 class="hero-title">Brisbane bin day</h1>');
     expect(body).toContain('href="https://example.org/bins?a=1&amp;b=2"'); // escaped
     const data = /<script id="page-data"[^>]*>(.*?)<\/script>/.exec(body)?.[1];
-    const { suburbs, bins, faq, ...rest } = JSON.parse(data ?? '');
+    const { suburbs, bins, faq, local, ...rest } = JSON.parse(data ?? '');
     expect(suburbs).toContain('Fortitude Valley');
+    // What's particular to Brisbane: how its bins compare, its homes, and its tips and refund points.
+    expect(local.where).toBe('Brisbane');
+    expect(local.compare.length).toBeGreaterThan(0);
+    expect(local.homes.homes).toBeGreaterThan(100_000);
+    expect(local.facilities.every((f: { council: string }) => f.council === 'qld/brisbane')).toBe(
+      true,
+    );
+    expect(local.refunds.scheme).toBe('Containers for Change');
+    expect(local.refunds.points.length).toBeGreaterThan(0);
+    expect(body).toContain('<h2>Tips and drop-offs in Brisbane</h2>');
+    // Searched-for questions about the place, answered from its facts, in its FAQ markup too.
+    const questions = faq.map((item: { question: string }) => item.question);
+    expect(questions).toContain('Where are the tips in Brisbane?');
+    expect(questions).toContain('Where can I return containers for 10c in Brisbane?');
+    expect(body).toContain('"name":"Where can I return containers for 10c in Brisbane?"');
     // The council's bins, as recorded by `npm run build:bins`, and questions answered from them.
     expect(bins.map((bin: { type: string }) => bin.type)).toContain('general');
     expect(faq[0].question).toBe('When is bin day in Brisbane?');

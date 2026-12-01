@@ -109,6 +109,8 @@ ${[...ARTICLES.values()]
 
 ## Councils
 
+Each council and suburb page gives its bins and how often they're collected, the nearest tips and transfer stations, the nearest 10c container refund points, how much kerbside waste the council's households put out and recycle (NSW and Victoria), and its homes from the 2021 Census. Each state page gives its landfill levy, container deposit scheme and bin rules.
+
 ${byState(councils)
   .map(
     ([state, list]) =>

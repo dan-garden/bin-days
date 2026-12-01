@@ -609,6 +609,36 @@ body::before {
   border-top: 1px solid var(--card-border);
 }
 
+/* A place's rubbish facts (LocalFacts.tsx): sentences in a list, and places as small cards. */
+.local-facts {
+  margin-top: 2.5rem;
+}
+
+.local-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+
+.local-list > * + * {
+  margin-top: 0.35rem;
+}
+
+.local-list.places {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.places > li {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.8rem;
+  background: var(--card);
+}
+
 /* A council page's short list of facts. */
 .facts {
   display: grid;
