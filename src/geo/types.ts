@@ -44,3 +44,21 @@ export interface LgaResolver {
   /** Simplified outlines of the given LGAs, for maps. Unknown codes are left out. */
   boundaries(codes: readonly string[]): Promise<LgaBoundary[]>;
 }
+
+/** An address offered while someone types, to pick rather than finish typing. */
+export interface AddressSuggestion {
+  /** The provider's id for it, to place it once picked. */
+  id: string;
+  /** The address as it reads, e.g. "219 Norman St, Ballarat North VIC 3350". */
+  label: string;
+}
+
+/**
+ * Suggests real addresses as someone types, and places the one they pick exactly. One provider
+ * today (Geoscape's Predictive API); a self-hosted G-NAF index can implement the same two calls.
+ */
+export interface AddressSuggester {
+  suggest(query: string, states?: readonly AustralianState[]): Promise<AddressSuggestion[]>;
+  /** Where a suggestion is, and its parts; undefined if the provider no longer knows it. */
+  place(id: string): Promise<GeocodeResult | undefined>;
+}

@@ -5,6 +5,7 @@ import { MemoryCache } from '../src/core/cache.js';
 import { BinDaysError, type BinDaysErrorCode } from '../src/core/errors.js';
 import { CouncilRegistry } from '../src/councils/registry.js';
 import type { CouncilAdapter } from '../src/councils/types.js';
+import type { AddressSuggester } from '../src/geo/types.js';
 import { type BinDaysResult, BinDaysService } from '../src/service.js';
 import { d, fakeHttp } from './helpers.js';
 
@@ -36,7 +37,7 @@ const testCouncil: CouncilAdapter = {
   })),
 };
 
-function makeService(lgaCode = '99999') {
+function makeService(lgaCode = '99999', suggester?: AddressSuggester) {
   // Tue 10 Nov, midday in Brisbane. Tests move it to change the day.
   const clock = { now: new Date('2026-11-10T02:00:00Z') };
   const geocoder = {
@@ -73,6 +74,7 @@ function makeService(lgaCode = '99999') {
     cache: new MemoryCache(),
     geocoder,
     lgaResolver,
+    ...(suggester ? { suggester } : {}),
     now: () => clock.now,
   });
   return { service, geocoder, lgaResolver, clock };
@@ -336,7 +338,9 @@ describe('HTTP API', () => {
       ['from', false],
       ['to', false],
       ['council', false],
+      ['addressId', false],
     ]);
+    expect(doc.paths['/v1/addresses'].get.responses[200]).toBeDefined();
     expect(doc.paths['/v1/councils'].get.responses[200]).toBeDefined();
     expect(doc.paths['/v1/coverage'].get.responses[200]).toBeDefined();
   });
@@ -347,5 +351,53 @@ describe('CouncilRegistry', () => {
     expect(() => new CouncilRegistry([testCouncil, { ...testCouncil, id: 'qld/other' }])).toThrow(
       /claimed by both/,
     );
+  });
+});
+
+describe('address suggestions', () => {
+  const suggester = (failing = false): AddressSuggester => ({
+    suggest: vi.fn(async () => {
+      if (failing) throw new Error('out of credits');
+      return [{ id: 'GAQLD1', label: '1 Test St, Testville QLD 4000' }];
+    }),
+    place: vi.fn(async () => {
+      if (failing) throw new Error('out of credits');
+      return {
+        latitude: -27.5,
+        longitude: 153.5,
+        formatted: '1 Test St, Testville QLD 4000',
+        state: 'QLD' as const,
+      };
+    }),
+  });
+
+  it('suggests through the API, privately', async () => {
+    const app = createApp(makeService('99999', suggester()).service);
+    const res = await app.request('/v1/addresses?q=1%20Test');
+    expect(res.headers.get('cache-control')).toBe('private, max-age=300');
+    expect(await res.json()).toEqual({
+      suggestions: [{ id: 'GAQLD1', label: '1 Test St, Testville QLD 4000' }],
+    });
+    expect((await app.request('/v1/addresses?q=1')).status).toBe(400);
+  });
+
+  it('suggests nothing without a suggester, or when it fails', async () => {
+    expect(await makeService().service.suggestAddresses('1 Test')).toEqual([]);
+    expect(await makeService('99999', suggester(true)).service.suggestAddresses('1 Test')).toEqual(
+      [],
+    );
+  });
+
+  it('places a picked address instead of geocoding it, and geocodes when placing fails', async () => {
+    const picked = makeService('99999', suggester());
+    const result = await picked.service.lookup({
+      address: '1 Test St, Testville QLD 4000',
+      addressId: 'GAQLD1',
+    });
+    expect(result.address.latitude).toBe(-27.5);
+    expect(picked.geocoder.geocode).not.toHaveBeenCalled();
+    const failing = makeService('99999', suggester(true));
+    await failing.service.lookup({ address: '1 Test St, Testville QLD 4000', addressId: 'GAQLD1' });
+    expect(failing.geocoder.geocode).toHaveBeenCalled();
   });
 });

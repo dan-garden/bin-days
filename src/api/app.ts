@@ -8,7 +8,13 @@ import { binStats } from '../councils/stats.js';
 import type { BinDaysService } from '../service.js';
 import { toCalendar } from './calendar.js';
 import { addMcpRoutes } from './mcp.js';
-import { CalendarQuery, CollectionsQuery, DOCS_HTML, openApiDocument } from './openapi.js';
+import {
+  AddressesQuery,
+  CalendarQuery,
+  CollectionsQuery,
+  DOCS_HTML,
+  openApiDocument,
+} from './openapi.js';
 
 const STATUS: Record<BinDaysErrorCode, ContentfulStatusCode> = {
   INVALID_INPUT: 400,
@@ -58,9 +64,10 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
   app.get('/v1/collections', async (c) => {
     const parsed = CollectionsQuery.safeParse(c.req.query());
     if (!parsed.success) throw badQuery(parsed.error);
-    const { address, date, from, to, council } = parsed.data;
+    const { address, date, from, to, council, addressId } = parsed.data;
     const result = await service.lookup({
       address,
+      ...(addressId ? { addressId } : {}),
       ...(date ? { date } : {}),
       ...(from ? { from } : {}),
       ...(to ? { to } : {}),
@@ -77,9 +84,10 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
   app.get('/v1/calendar.ics', async (c) => {
     const parsed = CalendarQuery.safeParse(c.req.query());
     if (!parsed.success) throw badQuery(parsed.error);
-    const { address, council, reminder } = parsed.data;
+    const { address, council, reminder, addressId } = parsed.data;
     const result = await service.lookup({
       address,
+      ...(addressId ? { addressId } : {}),
       days: 365,
       ...(council ? { council } : {}),
     });
@@ -93,6 +101,17 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
       200,
       { 'content-type': 'text/calendar; charset=utf-8' },
     );
+  });
+
+  /**
+   * GET /v1/addresses?q=219 Norman St Ballar suggests real addresses while someone types.
+   * Kept private to each browser: the provider's terms don't allow serving one answer to many people.
+   */
+  app.get('/v1/addresses', async (c) => {
+    const parsed = AddressesQuery.safeParse(c.req.query());
+    if (!parsed.success) throw badQuery(parsed.error);
+    c.header('cache-control', 'private, max-age=300');
+    return c.json({ suggestions: await service.suggestAddresses(parsed.data.q) });
   });
 
   /** GET /v1/councils?state=QLD lists supported councils. */

@@ -21,6 +21,8 @@ import type { CouncilAdapter, CouncilInfo } from './councils/types.js';
 import { createAbsLgaResolver } from './geo/abs-lga.js';
 import { createNominatimGeocoder } from './geo/nominatim.js';
 import type {
+  AddressSuggester,
+  AddressSuggestion,
   GeocodeHints,
   GeocodeResult,
   Geocoder,
@@ -40,6 +42,8 @@ export interface LookupRequest {
   days?: number;
   /** Skip geocoding and use this council id directly, e.g. `qld/gold-coast`. */
   council?: string;
+  /** The id of an address suggestion that was picked, to place it exactly instead of geocoding. */
+  addressId?: string;
 }
 
 export interface ServiceSummary {
@@ -99,6 +103,8 @@ export interface BinDaysServiceOptions {
   http?: HttpClient;
   cache?: Cache;
   geocoder?: Geocoder;
+  /** Suggests addresses as people type; without one, there are no suggestions. */
+  suggester?: AddressSuggester;
   lgaResolver?: LgaResolver;
   /** Max days per request. Default 366. */
   maxRangeDays?: number;
@@ -119,6 +125,7 @@ export class BinDaysService {
   readonly #cache: Cache;
   readonly #cached: ReturnType<typeof memoize>;
   readonly #geocoder: Geocoder;
+  readonly #suggester: AddressSuggester | undefined;
   readonly #lga: LgaResolver;
   readonly #maxRangeDays: number;
   readonly #now: () => Date;
@@ -129,6 +136,7 @@ export class BinDaysService {
     this.#cache = options.cache ?? new MemoryCache();
     this.#cached = memoize(this.#cache);
     this.#geocoder = options.geocoder ?? createNominatimGeocoder(this.#http);
+    this.#suggester = options.suggester;
     this.#lga = options.lgaResolver ?? createAbsLgaResolver(this.#http);
     this.#maxRangeDays = options.maxRangeDays ?? 366;
     this.#now = options.now ?? (() => new Date());
@@ -136,7 +144,11 @@ export class BinDaysService {
 
   /** Address in, consistently-shaped bin schedule out. */
   async lookup(request: LookupRequest): Promise<BinDaysResult> {
-    const { adapter, address } = await this.resolve(request.address, request.council);
+    const { adapter, address } = await this.resolve(
+      request.address,
+      request.council,
+      request.addressId,
+    );
 
     const todayLocal = today(adapter.timezone, this.#now());
     const from = request.date ?? request.from ?? todayLocal;
@@ -191,9 +203,38 @@ export class BinDaysService {
   }
 
   /** Parse, geocode and route an address to a council adapter. */
+  /**
+   * Real addresses that start like what's been typed, in the states we cover. Empty without a
+   * suggester, or if it fails (out of credits, say): the address can still be typed in full.
+   */
+  async suggestAddresses(query: string): Promise<AddressSuggestion[]> {
+    if (!this.#suggester) return [];
+    const states = [...new Set(this.registry.list().map((council) => council.state))];
+    try {
+      return await this.#suggester.suggest(query, states);
+    } catch (error) {
+      console.warn('Address suggestions failed:', error instanceof Error ? error.message : error);
+      return [];
+    }
+  }
+
+  /** Where a picked suggestion is; undefined if it can't be placed, so the address is geocoded instead. */
+  async #place(addressId: string): Promise<GeocodeResult | undefined> {
+    try {
+      return await this.#suggester?.place(addressId);
+    } catch (error) {
+      console.warn(
+        'Placing a suggested address failed:',
+        error instanceof Error ? error.message : error,
+      );
+      return undefined;
+    }
+  }
+
   async resolve(
     input: string,
     councilId?: string,
+    addressId?: string,
   ): Promise<{ adapter: CouncilAdapter; address: ResolvedAddress }> {
     const text = input?.trim();
     if (!text) throw invalidInput('Please provide an address');
@@ -210,7 +251,7 @@ export class BinDaysService {
       return { adapter, address };
     }
 
-    const geo = await this.#geocode(parts, text);
+    const geo = (addressId && (await this.#place(addressId))) || (await this.#geocode(parts, text));
     if (!geo) throw addressNotFound(`Could not locate "${text}"`);
     address.latitude = geo.latitude;
     address.longitude = geo.longitude;

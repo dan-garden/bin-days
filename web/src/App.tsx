@@ -117,7 +117,7 @@ export function App() {
   const [councils, setCouncils] = useState<CouncilLink[]>(page.councils ?? []);
   const request = useRef<AbortController>(null);
 
-  const find = useCallback(async (submitted: string, remember = true) => {
+  const find = useCallback(async (submitted: string, remember = true, addressId?: string) => {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
@@ -126,7 +126,7 @@ export function App() {
     setAddress(submitted);
     setLookup({ status: 'loading' });
     try {
-      const result = await getCollections(submitted, controller.signal);
+      const result = await getCollections(submitted, controller.signal, addressId);
       setLookup({ status: 'done', result });
       if (remember) store(REMEMBERED_COUNCIL, result.council.id);
     } catch (error) {
@@ -260,7 +260,7 @@ export function App() {
               <AddressForm
                 address={address}
                 loading={lookup.status === 'loading'}
-                onSubmit={find}
+                onSubmit={(text, addressId) => find(text, true, addressId)}
                 onClear={clear}
               />
             )}

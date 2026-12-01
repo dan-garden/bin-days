@@ -34,9 +34,43 @@ export const CollectionsQuery = z.object({
     .string()
     .optional()
     .meta({ description: 'Skip geocoding and use this council id.', examples: ['qld/brisbane'] }),
+  addressId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{3,28}$/, 'addressId is not a suggestion id')
+    .optional()
+    .meta({
+      description:
+        'The `id` of a suggestion from `/v1/addresses`, to place the address exactly instead of geocoding `address`.',
+      examples: ['GAVIC423834288'],
+    }),
 });
 
-export const CalendarQuery = CollectionsQuery.pick({ address: true, council: true }).extend({
+export const AddressesQuery = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(3, 'q needs at least 3 characters')
+    .max(50)
+    .meta({
+      description: 'The start of an address, as typed.',
+      examples: ['219 Norman St Ballar'],
+    }),
+});
+
+export const AddressesResponse = z.strictObject({
+  suggestions: z.array(
+    z.strictObject({
+      id: z.string().meta({ description: 'Pass as `addressId` to `/v1/collections`.' }),
+      label: z.string().meta({ examples: ['219 Norman St, Ballarat North VIC 3350'] }),
+    }),
+  ),
+});
+
+export const CalendarQuery = CollectionsQuery.pick({
+  address: true,
+  council: true,
+  addressId: true,
+}).extend({
   reminder: z.coerce
     .number()
     .int()
@@ -263,6 +297,15 @@ export function openApiDocument() {
             422: json("The address is valid but its council isn't supported yet.", ErrorResponse),
             502: json('The council site is down or has changed.', ErrorResponse),
           },
+        },
+      },
+      '/v1/addresses': {
+        get: {
+          summary: 'Address suggestions',
+          description:
+            'Real Australian addresses that start like `q`, in the states covered, to pick while typing. Empty when suggestions are unavailable. Each `id` can be passed as `addressId` to the collections and calendar endpoints.',
+          parameters: parameters(AddressesQuery),
+          responses: { 200: json('Up to six suggestions.', AddressesResponse) },
         },
       },
       '/v1/councils': {

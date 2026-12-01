@@ -1,5 +1,6 @@
 import { SqliteCache, UpstashCache } from './core/cache.js';
 import { createHttpClient } from './core/http.js';
+import { createGeoscapeSuggester } from './geo/geoscape.js';
 import { createNominatimGeocoder } from './geo/nominatim.js';
 import { BinDaysService } from './service.js';
 
@@ -21,5 +22,14 @@ export function createServiceFromEnv(env: NodeJS.ProcessEnv = process.env): BinD
       : env.BIN_DAYS_CACHE_PATH
         ? new SqliteCache(env.BIN_DAYS_CACHE_PATH)
         : undefined;
-  return new BinDaysService({ http, geocoder, ...(cache ? { cache } : {}) });
+  // Address suggestions while typing, when there's a Geoscape key; without one there are none.
+  const suggester = env.GEOSCAPE_API_KEY
+    ? createGeoscapeSuggester(http, env.GEOSCAPE_API_KEY)
+    : undefined;
+  return new BinDaysService({
+    http,
+    geocoder,
+    ...(suggester ? { suggester } : {}),
+    ...(cache ? { cache } : {}),
+  });
 }
