@@ -12,7 +12,7 @@ import {
 } from '@mantine/core';
 import { AnimatePresence, m } from 'motion/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { pageHeading } from '../../src/councils/names.js';
+import { pageHeading, STATE_NAMES } from '../../src/councils/names.js';
 import {
   ApiError,
   type BinDaysResult,
@@ -27,6 +27,7 @@ import { BinIcon } from './components/BinIcon.js';
 import { CouncilAbout } from './components/CouncilAbout.js';
 import { Faq } from './components/Faq.js';
 import { HomeDirectory } from './components/HomeDirectory.js';
+import { LocalFacts } from './components/LocalFacts.js';
 import { Outbound } from './components/Outbound.js';
 import { StateDirectory } from './components/StateDirectory.js';
 import { ThemeToggle } from './components/ThemeToggle.js';
@@ -314,11 +315,19 @@ export function App() {
                   : {})}
               />
             )}
+            {!holding && page.local && council && council.id === page.council?.id && (
+              <LocalFacts local={page.local} stateName={STATE_NAMES[council.state]} />
+            )}
             {!holding && page.faq && council?.id === page.council?.id && <Faq faq={page.faq} />}
             {/* Browsing for a council: the whole section before a lookup, a short list after one.
                 A council's own page leaves it out and links to its state instead. */}
             {holding ? null : page.state ? (
-              <StateDirectory state={page.state} councils={councils} compact={!!council} />
+              <>
+                <StateDirectory state={page.state} councils={councils} compact={!!council} />
+                {page.local && !council && (
+                  <LocalFacts local={page.local} stateName={STATE_NAMES[page.state]} />
+                )}
+              </>
             ) : (
               !page.council && <HomeDirectory councils={councils} compact={!!council} />
             )}

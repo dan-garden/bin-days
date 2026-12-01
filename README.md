@@ -81,10 +81,22 @@ src/
   geo/          turning an address into a location, and a location into a council
   platforms/    adapters for systems that many councils share
   councils/     one small file per council
+  places/       facts about each state, council and suburb: tips, refund points, waste figures, homes
   api/          the HTTP API and the website's pages
 web/            the website (React), built into public/
 test/           unit tests, plus live tests against the real council services
 ```
+
+Each place page's facts come from open data, built into `src/places/*.generated.ts` by a script. Re-run the one whose source has changed:
+
+| Command | Source | How often |
+| --- | --- | --- |
+| `npm run build:facilities` | Geoscience Australia waste facilities (CC BY 4.0) | When GA updates it, or after adding councils |
+| `npm run build:refund-points` | Each container deposit scheme's refund point map (not Victoria's, whose terms don't allow it, or the NT's) | Monthly |
+| `npm run build:waste-stats` | NSW EPA and EPA Victoria council waste surveys (CC BY 4.0) | Yearly; update the file addresses in the script |
+| `npm run build:census` | ABS 2021 Census (CC BY 4.0) | After adding councils; the 2026 Census from about 2027 |
+
+State facts (levies, schemes, rollouts) are kept by hand in `src/places/states.ts`; check them each 1 July.
 
 More detail:
 

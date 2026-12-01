@@ -19,7 +19,10 @@ import {
 import { nearestSuburbs, type Suburb, suburbsOf } from '../councils/suburbs.js';
 import type { CouncilInfo } from '../councils/types.js';
 import { boundsOf, centreOf, distanceKm } from '../geo/bounds.js';
+import { localFaq } from '../places/faq.js';
+import { councilFacts, type LocalFacts, stateFacts, suburbFacts } from '../places/index.js';
 import type { Coverage } from '../service.js';
+import { localHtml } from './local.js';
 import {
   councilLinks,
   escapeHtml,
@@ -58,6 +61,8 @@ export interface PageData {
   suburbs?: string[];
   /** The bins the council collects, on its pages and its suburbs'. */
   bins?: CouncilBin[];
+  /** What's particular to the place about rubbish and recycling (src/places). */
+  local?: LocalFacts;
   /** Common questions, with answers as HTML. */
   faq?: Faq[];
   /** A written page's text as HTML, and when it was last checked (`YYYY-MM-DD`). */
@@ -70,6 +75,12 @@ export interface PageData {
 }
 
 const HOME = { name: SITE_NAME, path: '/' };
+
+/** A place's description, ending with what to do when there's room: search results show about 160 characters. */
+const withAsk = (text: string) => {
+  const ask = `${text} Type your address for your day and this week's bins.`;
+  return ask.length <= 160 ? ask : text;
+};
 /** How many neighbouring councils a council's page links to. */
 const NEARBY = 6;
 /** How many nearby suburbs a suburb's page links to. */
@@ -135,11 +146,12 @@ export function statePage(state: AustralianState, councils: CouncilInfo[]): Page
     description,
     trail: [HOME, { name, path: statePath(state) }],
     image: { path: coverPath({ path: statePath(state) }), alt: `${name} bin days` },
-    data: { state, councils: councils.map(asLink) },
+    data: { state, councils: councils.map(asLink), local: stateFacts(state) },
     body: [
       `<p>${escapeHtml(description)}</p>`,
       `<h2>Councils in ${escapeHtml(name)}</h2>`,
       councilLinks(inState),
+      ...localHtml(stateFacts(state), name),
       `<p>${link('/', 'Bin days in other states')}</p>`,
     ],
     schema: (origin) => [
@@ -166,7 +178,7 @@ const councilImage = (council: CouncilInfo) => ({
 });
 
 /** What a council's page and its suburbs' pages share: the council, its bins and the questions. */
-function placeData(council: CouncilInfo, suburb?: Suburb): PageData {
+function placeData(council: CouncilInfo, local: LocalFacts, suburb?: Suburb): PageData {
   const { id, name, website, platform } = council;
   const bins = binsOf(id);
   return {
@@ -179,10 +191,12 @@ function placeData(council: CouncilInfo, suburb?: Suburb): PageData {
     },
     ...(suburb ? { suburb } : {}),
     ...(bins.length ? { bins } : {}),
-    faq: placeFaq({ council, suburb }).map(({ question, answer }) => ({
-      question,
-      answer: markdownToHtml(answer),
-    })),
+    faq: [...placeFaq({ council, suburb }), ...localFaq(local, STATE_NAMES[council.state])].map(
+      ({ question, answer }) => ({
+        question,
+        answer: markdownToHtml(answer),
+      }),
+    ),
   };
 }
 
@@ -235,13 +249,15 @@ function placeBody(data: PageData, where: string): string[] {
 export function councilPage(council: CouncilInfo, nearby: CouncilLink[]): Page {
   const place = shortCouncilName(council.name);
   const state = STATE_NAMES[council.state];
+  const local = councilFacts(council);
   const data: PageData = {
-    ...placeData(council),
+    ...placeData(council, local),
     nearby,
     suburbs: suburbsOf(council.id).map((s) => s.name),
+    local,
   };
   const collects = data.bins?.length ? ` ${council.name} collects ${describeBins(data.bins)}.` : '';
-  const description = `When is bin day in ${place}?${collects} Type your address to see your day and which bins go out this week.`;
+  const description = withAsk(`When is bin day in ${place}?${collects}`);
   return {
     path: councilPath(council),
     title: `${place} bin days & bin collection calendar | ${council.state}`,
@@ -259,6 +275,7 @@ export function councilPage(council: CouncilInfo, nearby: CouncilLink[]): Page {
       `<ol><li>Type your street address in ${escapeHtml(place)}.</li><li>We look your property up with ${escapeHtml(council.name)}.</li><li>You see your next collection day and which bins to put out, plus the weeks after.</li></ol>`,
       `<p>The dates come from ${escapeHtml(sourceDescription(council))}.${council.website ? ` ${link(council.website, `${council.name} website`)}` : ''}</p>`,
       ...placeBody(data, place),
+      ...localHtml(local, state),
       ...(data.suburbs?.length
         ? [`<h2>Suburbs in ${escapeHtml(place)}</h2>`, suburbLinks(council, data.suburbs)]
         : []),
@@ -281,10 +298,15 @@ export function suburbPage(council: CouncilInfo, suburb: Suburb): Page {
   const place = shortCouncilName(council.name);
   const state = STATE_NAMES[council.state];
   const nearby = nearestSuburbs(council.id, suburb, NEARBY_SUBURBS).map((other) => other.name);
-  const data: PageData = { ...placeData(council, suburb), suburbs: nearby };
+  const local = suburbFacts(council, suburb);
+  const data: PageData = {
+    ...placeData(council, local, suburb),
+    suburbs: nearby,
+    local,
+  };
   const postcode = suburb.postcode ? ` (${suburb.postcode})` : '';
   const collects = data.bins?.length ? ` ${council.name} collects ${describeBins(data.bins)}.` : '';
-  const description = `When is bin day in ${suburb.name}${postcode}?${collects} Type your address to see your exact day and which bins go out this week.`;
+  const description = withAsk(`When is bin day in ${suburb.name}${postcode}?${collects}`);
   const path = suburbPath(council, suburb.name);
   return {
     path,
@@ -302,6 +324,7 @@ export function suburbPage(council: CouncilInfo, suburb: Suburb): Page {
       `<p>${escapeHtml(description)}</p>`,
       `<p>${escapeHtml(suburb.name)} is in the ${escapeHtml(council.name)} area${suburb.postcode ? `, postcode ${suburb.postcode}` : ''}. The dates come from ${escapeHtml(sourceDescription(council))}. Collection days can differ from street to street, so the answer is for your own address.</p>`,
       ...placeBody(data, suburb.name),
+      ...localHtml(local, state),
       ...(nearby.length
         ? [`<h2>Suburbs near ${escapeHtml(suburb.name)}</h2>`, suburbLinks(council, nearby)]
         : []),
