@@ -134,6 +134,7 @@ export function statePage(state: AustralianState, councils: CouncilInfo[]): Page
     title: `${name} bin days: find your council's collection day`,
     description,
     trail: [HOME, { name, path: statePath(state) }],
+    image: { path: coverPath({ path: statePath(state) }), alt: `${name} bin days` },
     data: { state, councils: councils.map(asLink) },
     body: [
       `<p>${escapeHtml(description)}</p>`,
@@ -141,8 +142,28 @@ export function statePage(state: AustralianState, councils: CouncilInfo[]): Page
       councilLinks(inState),
       `<p>${link('/', 'Bin days in other states')}</p>`,
     ],
+    schema: (origin) => [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: `Councils in ${name}`,
+        numberOfItems: inState.length,
+        itemListElement: inState.map((council, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: council.name,
+          url: origin + councilPath(council),
+        })),
+      },
+    ],
   };
 }
+
+/** A council's share image, which its suburbs' pages use too. */
+const councilImage = (council: CouncilInfo) => ({
+  path: coverPath({ path: councilPath(council) }),
+  alt: `${shortCouncilName(council.name)} bin day`,
+});
 
 /** What a council's page and its suburbs' pages share: the council, its bins and the questions. */
 function placeData(council: CouncilInfo, suburb?: Suburb): PageData {
@@ -230,6 +251,7 @@ export function councilPage(council: CouncilInfo, nearby: CouncilLink[]): Page {
       { name: state, path: statePath(council.state) },
       { name: `${place} bin day`, path: councilPath(council) },
     ],
+    image: councilImage(council),
     data,
     body: [
       `<p>${escapeHtml(description)}</p>`,
@@ -274,6 +296,7 @@ export function suburbPage(council: CouncilInfo, suburb: Suburb): Page {
       { name: `${place} bin day`, path: councilPath(council) },
       { name: suburb.name, path },
     ],
+    image: councilImage(council),
     data,
     body: [
       `<p>${escapeHtml(description)}</p>`,

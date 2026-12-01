@@ -274,6 +274,19 @@ describe('files for crawlers and language models', () => {
     expect((await get('/robots.txt')).body).toContain('Sitemap: https://binday.test/sitemap.xml');
   });
 
+  it('gives councils, their suburbs and states their own share images, and lists a state', async () => {
+    const council = await get('/bin-days/qld/brisbane');
+    expect(council.body).toContain(
+      'content="https://binday.test/covers/bin-days-qld-brisbane.png"',
+    );
+    const state = await get('/bin-days/qld');
+    expect(state.body).toContain('content="https://binday.test/covers/bin-days-qld.png"');
+    expect(state.body).toContain('"@type":"ItemList"');
+    expect(state.body).toContain('"url":"https://binday.test/bin-days/qld/brisbane"');
+    const sitemap = await get('/sitemap.xml');
+    expect(sitemap.body).toMatch(/qld\/brisbane<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  });
+
   it('gives each written page its own share image and article details', async () => {
     const { body } = await get('/guides/kids/which-bin');
     expect(body).toContain(

@@ -2,6 +2,7 @@ import type { Context, Hono } from 'hono';
 import { ARTICLES } from '../content/articles.js';
 import { DATA_CSV, DATA_PATH } from '../content/pages/bin-data.js';
 import { AUSTRALIAN_STATES } from '../core/types.js';
+import { BINS_CHECKED } from '../councils/bins.js';
 import {
   addressFromPath,
   councilPath,
@@ -63,9 +64,10 @@ function sitemap(origin: string, councils: CouncilInfo[]): string {
       suburbsOf(council.id).map((suburb) => suburbPath(council, suburb.name)),
     ),
   ];
-  // Only the written pages say when they last changed: they're the ones with a real date.
+  // Written pages carry the date their facts were checked; place pages, when the councils' bins were.
   const urls = paths.map((path) => {
-    const updated = ARTICLES.get(path)?.updated;
+    const updated =
+      ARTICLES.get(path)?.updated ?? (path.startsWith(PAGES_PATH) ? BINS_CHECKED : undefined);
     return `  <url><loc>${escapeHtml(origin + path)}</loc>${updated ? `<lastmod>${updated}</lastmod>` : ''}</url>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;

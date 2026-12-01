@@ -51,7 +51,7 @@ for (const council of ALL_COUNCILS) {
 
 writeFileSync(
   'src/councils/bins.generated.ts',
-  `// Written by \`npm run build:bins\`. Do not edit.\nimport type { ServiceSummary } from '../service.js';\n\n/** A bin a council collects at its sample address, and how often. */\nexport type CouncilBin = Pick<ServiceSummary, 'type' | 'name' | 'colour' | 'frequency' | 'optional'>;\n\nexport const COUNCIL_BINS: Record<string, CouncilBin[]> = ${JSON.stringify(bins)};\n`,
+  `// Written by \`npm run build:bins\`. Do not edit.\nimport type { ServiceSummary } from '../service.js';\n\n/** A bin a council collects at its sample address, and how often. */\nexport type CouncilBin = Pick<ServiceSummary, 'type' | 'name' | 'colour' | 'frequency' | 'optional'>;\n\nexport const COUNCIL_BINS: Record<string, CouncilBin[]> = ${JSON.stringify(bins)};\n\n/** When the councils were last asked. */\nexport const BINS_CHECKED = '${new Date().toISOString().slice(0, 10)}';\n`,
 );
 console.log(
   `${Object.keys(bins).length} councils written. Lookups failed: ${failed.join(', ') || 'none'}`,

@@ -1,5 +1,6 @@
 import { COUNCIL_BINS, type CouncilBin } from './bins.generated.js';
 
+export { BINS_CHECKED } from './bins.generated.js';
 export type { CouncilBin };
 
 /** The kinds of bin that go out at the kerb every week or so; hard waste and the like aren't. */

@@ -13,6 +13,8 @@ export const LID = {
   lime: '#82c91e',
   purple: '#9c36b5',
   blue: '#228be6',
+  green: '#2f9e44',
+  black: '#343a40',
 } as const;
 export type Lid = keyof typeof LID;
 
