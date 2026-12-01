@@ -39,8 +39,24 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return body as T;
 }
 
-export const getCollections = (address: string, signal?: AbortSignal) =>
-  get<BinDaysResult>(`/v1/collections?address=${encodeURIComponent(address)}`, signal);
+/** A lookup; `addressId` is a picked suggestion's, which places the address exactly. */
+export const getCollections = (address: string, signal?: AbortSignal, addressId?: string) =>
+  get<BinDaysResult>(
+    `/v1/collections?${new URLSearchParams({ address, ...(addressId ? { addressId } : {}) })}`,
+    signal,
+  );
+
+export interface AddressSuggestion {
+  id: string;
+  label: string;
+}
+
+/** Real addresses that start like what's been typed; none if suggestions are unavailable. */
+export const getAddressSuggestions = (q: string, signal?: AbortSignal) =>
+  get<{ suggestions: AddressSuggestion[] }>(
+    `/v1/addresses?q=${encodeURIComponent(q)}`,
+    signal,
+  ).then((body) => body.suggestions);
 
 export const getCouncils = () =>
   get<{ councils: CouncilInfo[] }>('/v1/councils').then((body) => body.councils);

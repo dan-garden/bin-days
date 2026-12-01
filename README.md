@@ -37,6 +37,7 @@ npm run cli -- "833 Southport Nerang Road, Nerang QLD"
 | ------------------------------------ | ----------------------------------------------- |
 | `GET /v1/collections?address=<text>` | Collection days and bins for that address       |
 | `GET /v1/calendar.ics?address=<text>` | The next year of collection days as a calendar feed |
+| `GET /v1/addresses?q=<start of an address>` | Real addresses to pick while typing (needs `GEOSCAPE_API_KEY`); pass a pick's `id` as `addressId` to the lookups |
 | `GET /v1/councils`                   | The councils supported so far                   |
 | `GET /v1/coverage`                   | A map (GeoJSON) of the areas those councils cover |
 | `GET /v1/stats`                      | How often those councils collect each bin, by state |

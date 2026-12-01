@@ -38,6 +38,7 @@ All optional, set as environment variables. `.env.example` has a template.
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Keep the cache in Upstash Redis. For hosts with no disk, such as Vercel. |
 | `BIN_DAYS_CACHE_PATH` | Keep the cache in a SQLite file, e.g. `.cache/bin-days.db`. For hosts with a disk. |
 | `NOMINATIM_URL` | Use your own geocoder instead of the public one, which allows one request a second. |
+| `GEOSCAPE_API_KEY` | Suggest addresses as people type (Geoscape Predictive API, G-NAF). The Consumer Key of a Geoscape Hub app with Predictive access; the free plan has 5,000 credits a month (0.1 per suggestion, 1 per picked address). Without it, there are no suggestions and typed addresses are geocoded as before. |
 | `PORT` | The port to listen on. Defaults to 3000. |
 
 Without a cache setting, the cache is in memory and is lost on restart.
