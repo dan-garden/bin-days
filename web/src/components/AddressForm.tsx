@@ -70,10 +70,14 @@ export function AddressForm({ address, loading, onSubmit, onClear }: AddressForm
         className="address-input"
         variant="unstyled"
         size="lg"
-        name="address"
+        // Not "address": browsers fill fields by name, and their saved addresses would cover ours.
+        name="lookup"
         aria-label="Your address"
         placeholder="e.g. 12 Smith Street, Suburb NSW"
-        autoComplete="street-address"
+        autoComplete="off"
+        data-1p-ignore
+        data-lpignore="true"
+        data-form-type="other"
         enterKeyHint="search"
         spellCheck={false}
         autoCorrect="off"

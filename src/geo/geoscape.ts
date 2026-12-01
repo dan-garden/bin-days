@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { normaliseState } from '../core/address.js';
+import { expandStreetType, normaliseState } from '../core/address.js';
 import { getJson, type HttpClient } from '../core/http.js';
+import type { AddressParts, AustralianState } from '../core/types.js';
 import type { AddressSuggester, AddressSuggestion, GeocodeResult } from './types.js';
 
 /**
@@ -28,9 +29,25 @@ const Details = z.object({
       state_territory: z.string().nullish(),
       postcode: z.string().nullish(),
       street_number_1: z.string().nullish(),
+      street_name: z.string().nullish(),
+      street_type: z.string().nullish(),
+      complex_unit_identifier: z.string().nullish(),
     }),
   }),
 });
+
+/** Words that start a unit's part of an address, which stays in a suggestion. */
+const UNIT = '(?:UNIT|SUITE|SHOP|FLAT|APARTMENT|APT|VILLA|TOWNHOUSE|LOT)';
+/** A building name or level before the number ("COURTNEY GARDENS 37 WARD ST", "LEVEL 2 1 CAVILL AV"). */
+const BUILDING = new RegExp(`^(?:(?!${UNIT}\\b)[A-Z'&.-]+\\s+)+(?=(?:${UNIT}\\s+)?\\d)`);
+const LEVEL = /\b(?:LEVEL|FLOOR)\s+\w+\s+/g;
+
+/**
+ * A suggestion as people would type it, without a building name or level in front, which
+ * councils' lookups don't expect: "37 Ward St, Southport QLD 4215", "Suite 3 1 Cavill Av, …".
+ */
+export const suggestionLabel = (address: string) =>
+  tidyAddress(address.replace(LEVEL, '').replace(BUILDING, ''));
 
 /** Geoscape writes addresses in capitals: "219 NORMAN ST, BALLARAT NORTH VIC 3350". */
 const STATES = /^(ACT|NSW|NT|QLD|SA|TAS|VIC|WA)$/;
@@ -40,6 +57,27 @@ export const tidyAddress = (text: string) =>
     .replace(/\b[a-z][a-z']*/g, (word) =>
       STATES.test(word.toUpperCase()) ? word.toUpperCase() : word[0]?.toUpperCase() + word.slice(1),
     );
+
+type Properties = z.infer<typeof Details>['address']['properties'];
+
+/** The address in its parts, from Geoscape's own fields rather than parsing its text. */
+function partsOf(p: Properties, state?: AustralianState): AddressParts {
+  const streetName = p.street_name ? tidyAddress(p.street_name) : undefined;
+  const streetType = p.street_type
+    ? (expandStreetType(p.street_type) ?? tidyAddress(p.street_type))
+    : undefined;
+  const street = [streetName, streetType].filter(Boolean).join(' ');
+  return {
+    ...(p.complex_unit_identifier ? { unit: p.complex_unit_identifier } : {}),
+    ...(p.street_number_1 ? { houseNumber: p.street_number_1 } : {}),
+    ...(street ? { street } : {}),
+    ...(streetName ? { streetName } : {}),
+    ...(streetType ? { streetType } : {}),
+    ...(p.locality_name ? { suburb: tidyAddress(p.locality_name) } : {}),
+    ...(state ? { state } : {}),
+    ...(p.postcode ? { postcode: p.postcode } : {}),
+  };
+}
 
 export function createGeoscapeSuggester(http: HttpClient, apiKey: string): AddressSuggester {
   const headers = { authorization: apiKey, accept: 'application/json' };
@@ -57,9 +95,14 @@ export function createGeoscapeSuggester(http: HttpClient, apiKey: string): Addre
         ...(states?.length ? { stateTerritory: states.join(',') } : {}),
       }).toString();
       const { suggest } = Suggestions.parse(await getJson(http, url, { headers }));
-      return suggest.map(
-        ({ id, address }): AddressSuggestion => ({ id, label: tidyAddress(address) }),
-      );
+      // Without building names, two suggestions can read the same; offer it once.
+      const labels = new Set<string>();
+      return suggest.flatMap(({ id, address }): AddressSuggestion[] => {
+        const label = suggestionLabel(address);
+        if (labels.has(label)) return [];
+        labels.add(label);
+        return [{ id, label }];
+      });
     },
 
     async place(id) {
@@ -80,6 +123,7 @@ export function createGeoscapeSuggester(http: HttpClient, apiKey: string): Addre
         ...(p.postcode ? { postcode: p.postcode } : {}),
         ...(state ? { state } : {}),
         ...(p.street_number_1 ? { houseNumber: p.street_number_1 } : {}),
+        parts: partsOf(p, state),
       };
       return result;
     },

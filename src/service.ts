@@ -3,6 +3,7 @@ import { type Cache, MemoryCache, memoize } from './core/cache.js';
 import { addDays, compareDates, daysBetween, today, type Weekday, weekday } from './core/date.js';
 import { addressNotFound, BinDaysError, councilNotSupported, invalidInput } from './core/errors.js';
 import { createHttpClient, type HttpClient } from './core/http.js';
+import { createLimiter } from './core/limit.js';
 import { collectionsInRange, intervalDays, nextCollection } from './core/schedule.js';
 import type {
   AddressParts,
@@ -44,6 +45,8 @@ export interface LookupRequest {
   council?: string;
   /** The id of an address suggestion that was picked, to place it exactly instead of geocoding. */
   addressId?: string;
+  /** Who's asking (their IP address), for the per-person limit on placing picked addresses. */
+  caller?: string;
 }
 
 export interface ServiceSummary {
@@ -112,6 +115,18 @@ export interface BinDaysServiceOptions {
 }
 
 const DAY = 24 * 3_600_000;
+
+/**
+ * Limits on the address suggester, which spends paid credits (Geoscape's free plan: 5,000 a
+ * month; 0.1 a suggestion, 1 a placed address). Each person gets a fair share, and the whole
+ * site stays within budget whatever anyone sends: 1,000 suggestions and 60 placings a day is
+ * 160 credits, under 5,000 in a 31-day month. Past a limit, there are no suggestions and picked
+ * addresses are geocoded from their text instead.
+ */
+const SUGGESTER_LIMITS = {
+  suggest: { perCaller: [60, 600_000], perDay: 1_000 },
+  place: { perCaller: [20, 3_600_000], perDay: 60 },
+} as const;
 const TTL = {
   geocode: 30 * DAY,
   lga: 90 * DAY,
@@ -126,6 +141,7 @@ export class BinDaysService {
   readonly #cached: ReturnType<typeof memoize>;
   readonly #geocoder: Geocoder;
   readonly #suggester: AddressSuggester | undefined;
+  readonly #allow: ReturnType<typeof createLimiter>;
   readonly #lga: LgaResolver;
   readonly #maxRangeDays: number;
   readonly #now: () => Date;
@@ -137,6 +153,7 @@ export class BinDaysService {
     this.#cached = memoize(this.#cache);
     this.#geocoder = options.geocoder ?? createNominatimGeocoder(this.#http);
     this.#suggester = options.suggester;
+    this.#allow = createLimiter(this.#cache, () => this.#now().getTime());
     this.#lga = options.lgaResolver ?? createAbsLgaResolver(this.#http);
     this.#maxRangeDays = options.maxRangeDays ?? 366;
     this.#now = options.now ?? (() => new Date());
@@ -148,6 +165,7 @@ export class BinDaysService {
       request.address,
       request.council,
       request.addressId,
+      request.caller,
     );
 
     const todayLocal = today(adapter.timezone, this.#now());
@@ -203,12 +221,21 @@ export class BinDaysService {
   }
 
   /** Parse, geocode and route an address to a council adapter. */
+  /** Whether the suggester may be used once more, by this caller and by the site today. */
+  async #withinLimits(use: keyof typeof SUGGESTER_LIMITS, caller: string): Promise<boolean> {
+    const { perCaller, perDay } = SUGGESTER_LIMITS[use];
+    return (
+      (await this.#allow(`${use}:${caller}`, perCaller[0], perCaller[1])) &&
+      (await this.#allow(`${use}:all`, perDay, DAY))
+    );
+  }
+
   /**
    * Real addresses that start like what's been typed, in the states we cover. Empty without a
    * suggester, or if it fails (out of credits, say): the address can still be typed in full.
    */
-  async suggestAddresses(query: string): Promise<AddressSuggestion[]> {
-    if (!this.#suggester) return [];
+  async suggestAddresses(query: string, caller = 'unknown'): Promise<AddressSuggestion[]> {
+    if (!this.#suggester || !(await this.#withinLimits('suggest', caller))) return [];
     const states = [...new Set(this.registry.list().map((council) => council.state))];
     try {
       return await this.#suggester.suggest(query, states);
@@ -219,7 +246,8 @@ export class BinDaysService {
   }
 
   /** Where a picked suggestion is; undefined if it can't be placed, so the address is geocoded instead. */
-  async #place(addressId: string): Promise<GeocodeResult | undefined> {
+  async #place(addressId: string, caller = 'unknown'): Promise<GeocodeResult | undefined> {
+    if (!this.#suggester || !(await this.#withinLimits('place', caller))) return undefined;
     try {
       return await this.#suggester?.place(addressId);
     } catch (error) {
@@ -235,12 +263,15 @@ export class BinDaysService {
     input: string,
     councilId?: string,
     addressId?: string,
+    caller?: string,
   ): Promise<{ adapter: CouncilAdapter; address: ResolvedAddress }> {
     const text = input?.trim();
     if (!text) throw invalidInput('Please provide an address');
     if (text.length > 300) throw invalidInput('Address is too long');
 
-    const parts = parseAustralianAddress(text);
+    // A picked suggestion comes in its parts; anything typed is parsed.
+    const placed = addressId ? await this.#place(addressId, caller) : undefined;
+    const parts = placed?.parts ?? parseAustralianAddress(text);
     if (!parts.street)
       throw invalidInput('Could not find a street name in that address', { parts });
     const address: ResolvedAddress = { input: text, parts };
@@ -251,7 +282,7 @@ export class BinDaysService {
       return { adapter, address };
     }
 
-    const geo = (addressId && (await this.#place(addressId))) || (await this.#geocode(parts, text));
+    const geo = placed ?? (await this.#geocode(parts, text));
     if (!geo) throw addressNotFound(`Could not locate "${text}"`);
     address.latitude = geo.latitude;
     address.longitude = geo.longitude;

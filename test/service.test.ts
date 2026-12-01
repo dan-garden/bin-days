@@ -338,9 +338,9 @@ describe('HTTP API', () => {
       ['from', false],
       ['to', false],
       ['council', false],
-      ['addressId', false],
     ]);
-    expect(doc.paths['/v1/addresses'].get.responses[200]).toBeDefined();
+    // The address suggester is for our own pages only, so it isn't published.
+    expect(JSON.stringify(doc)).not.toMatch(/\/v1\/addresses|addressId/);
     expect(doc.paths['/v1/councils'].get.responses[200]).toBeDefined();
     expect(doc.paths['/v1/coverage'].get.responses[200]).toBeDefined();
   });
@@ -367,18 +367,64 @@ describe('address suggestions', () => {
         longitude: 153.5,
         formatted: '1 Test St, Testville QLD 4000',
         state: 'QLD' as const,
+        parts: {
+          houseNumber: '1',
+          street: 'Test Street',
+          streetName: 'Test',
+          streetType: 'Street',
+          suburb: 'Testville',
+        },
       };
     }),
   });
 
-  it('suggests through the API, privately', async () => {
-    const app = createApp(makeService('99999', suggester()).service);
-    const res = await app.request('/v1/addresses?q=1%20Test');
+  /** A request as our own page makes it, in a browser. */
+  const fromOurPage = {
+    'sec-fetch-site': 'same-origin',
+    referer: 'https://bindays.test/',
+    'x-real-ip': '203.0.113.7',
+  };
+
+  it('suggests only to our own pages, privately', async () => {
+    const app = createApp(makeService('99999', suggester()).service, {
+      siteUrl: 'https://bindays.test',
+    });
+    const res = await app.request('/v1/addresses?q=1%20Test', { headers: fromOurPage });
     expect(res.headers.get('cache-control')).toBe('private, max-age=300');
+    expect(res.headers.get('access-control-allow-origin')).toBeNull();
     expect(await res.json()).toEqual({
       suggestions: [{ id: 'GAQLD1', label: '1 Test St, Testville QLD 4000' }],
     });
-    expect((await app.request('/v1/addresses?q=1')).status).toBe(400);
+    expect((await app.request('/v1/addresses?q=1', { headers: fromOurPage })).status).toBe(400);
+    // Anyone else: a script, or another site.
+    expect((await app.request('/v1/addresses?q=1%20Test')).status).toBe(403);
+    const otherSite = {
+      ...fromOurPage,
+      'sec-fetch-site': 'cross-site',
+      referer: 'https://evil.test/',
+    };
+    expect((await app.request('/v1/addresses?q=1%20Test', { headers: otherSite })).status).toBe(
+      403,
+    );
+  });
+
+  it('only places a picked address for our own pages', async () => {
+    const { service, geocoder } = makeService('99999', suggester());
+    const app = createApp(service, { siteUrl: 'https://bindays.test' });
+    await app.request('/v1/collections?address=1%20Test%20St&addressId=GAQLD1');
+    expect(geocoder.geocode).toHaveBeenCalled();
+    geocoder.geocode.mockClear();
+    await app.request('/v1/collections?address=2%20Test%20St&addressId=GAQLD1', {
+      headers: fromOurPage,
+    });
+    expect(geocoder.geocode).not.toHaveBeenCalled();
+  });
+
+  it('stops suggesting past a person’s limit, so no one can spend the budget', async () => {
+    const { service } = makeService('99999', suggester());
+    for (let i = 0; i < 60; i++) await service.suggestAddresses('1 Test', 'someone');
+    expect(await service.suggestAddresses('1 Test', 'someone')).toEqual([]);
+    expect(await service.suggestAddresses('1 Test', 'someone else')).toHaveLength(1);
   });
 
   it('suggests nothing without a suggester, or when it fails', async () => {

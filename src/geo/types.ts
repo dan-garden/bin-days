@@ -1,4 +1,4 @@
-import type { AustralianState } from '../core/types.js';
+import type { AddressParts, AustralianState } from '../core/types.js';
 
 export interface GeocodeResult {
   latitude: number;
@@ -10,6 +10,8 @@ export interface GeocodeResult {
   houseNumber?: string;
   /** For OSM this is often the metro area, e.g. "Melbourne". */
   city?: string;
+  /** The address in its parts, when the source knows them exactly (a picked suggestion). */
+  parts?: AddressParts;
 }
 
 /** What the user typed, used to choose between ambiguous candidates. */
