@@ -233,7 +233,7 @@ export function startSecrets() {
   let chicken = false;
   document.addEventListener('input', (event) => {
     const field = event.target;
-    if (!(field instanceof HTMLInputElement) || field.name !== 'address') return;
+    if (!(field instanceof HTMLInputElement) || field.name !== 'lookup') return;
     const now = /bin ?chicken|\bibis\b/i.test(field.value);
     if (now && !chicken) play('ibis');
     chicken = now;

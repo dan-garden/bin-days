@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { normaliseState } from '../core/address.js';
@@ -10,6 +10,7 @@ import { toCalendar } from './calendar.js';
 import { addMcpRoutes } from './mcp.js';
 import {
   AddressesQuery,
+  AddressId,
   CalendarQuery,
   CollectionsQuery,
   DOCS_HTML,
@@ -45,7 +46,39 @@ export interface AppOptions {
 export function createApp(service: BinDaysService, options: AppOptions = {}): Hono {
   const app = new Hono();
 
-  app.use('/v1/*', cors());
+  // Any site may use the API, except the address suggester, which is only for our own pages.
+  const anyOrigin = cors();
+  app.use('/v1/*', (c, next) => (c.req.path === '/v1/addresses' ? next() : anyOrigin(c, next)));
+
+  /**
+   * Whether a request comes from our own pages in a browser: same-origin by the browser's own
+   * `Sec-Fetch-Site`, and from our site by its Origin or Referer. Scripts can fake headers, so this
+   * keeps casual use out; the suggester's limits in the service are what protect its budget.
+   */
+  const ownPage = (c: Context) => {
+    const site = new URL(options.siteUrl ?? c.req.url).host;
+    const hostOf = (header?: string) => {
+      try {
+        return header ? new URL(header).host : undefined;
+      } catch {
+        return undefined;
+      }
+    };
+    return (
+      c.req.header('sec-fetch-site') === 'same-origin' &&
+      [c.req.header('origin'), c.req.header('referer')].some((header) => hostOf(header) === site)
+    );
+  };
+  /** Who's asking, for per-person limits: Vercel puts the client's address in these headers. */
+  const caller = (c: Context) =>
+    c.req.header('x-real-ip') ??
+    c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'unknown';
+  /** A picked suggestion's id, honoured only from our own pages: placing one spends a credit. */
+  const pickedId = (c: Context) => {
+    const id = AddressId.safeParse(c.req.query('addressId'));
+    return id.success && ownPage(c) ? { addressId: id.data, caller: caller(c) } : {};
+  };
   // API responses are for programs to fetch, not for search results.
   app.use('/v1/*', async (c, next) => {
     await next();
@@ -64,10 +97,10 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
   app.get('/v1/collections', async (c) => {
     const parsed = CollectionsQuery.safeParse(c.req.query());
     if (!parsed.success) throw badQuery(parsed.error);
-    const { address, date, from, to, council, addressId } = parsed.data;
+    const { address, date, from, to, council } = parsed.data;
     const result = await service.lookup({
       address,
-      ...(addressId ? { addressId } : {}),
+      ...pickedId(c),
       ...(date ? { date } : {}),
       ...(from ? { from } : {}),
       ...(to ? { to } : {}),
@@ -84,10 +117,10 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
   app.get('/v1/calendar.ics', async (c) => {
     const parsed = CalendarQuery.safeParse(c.req.query());
     if (!parsed.success) throw badQuery(parsed.error);
-    const { address, council, reminder, addressId } = parsed.data;
+    const { address, council, reminder } = parsed.data;
     const result = await service.lookup({
       address,
-      ...(addressId ? { addressId } : {}),
+      ...pickedId(c),
       days: 365,
       ...(council ? { council } : {}),
     });
@@ -104,14 +137,17 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
   });
 
   /**
-   * GET /v1/addresses?q=219 Norman St Ballar suggests real addresses while someone types.
-   * Kept private to each browser: the provider's terms don't allow serving one answer to many people.
+   * GET /v1/addresses?q=219 Norman St Ballar suggests real addresses while someone types, for our
+   * own pages only: it spends paid credits. Kept private to each browser: the provider's terms
+   * don't allow serving one answer to many people.
    */
   app.get('/v1/addresses', async (c) => {
+    c.header('x-robots-tag', 'noindex');
+    if (!ownPage(c)) return c.json({ error: { code: 'FORBIDDEN', message: 'Not available' } }, 403);
     const parsed = AddressesQuery.safeParse(c.req.query());
     if (!parsed.success) throw badQuery(parsed.error);
     c.header('cache-control', 'private, max-age=300');
-    return c.json({ suggestions: await service.suggestAddresses(parsed.data.q) });
+    return c.json({ suggestions: await service.suggestAddresses(parsed.data.q, caller(c)) });
   });
 
   /** GET /v1/councils?state=QLD lists supported councils. */
