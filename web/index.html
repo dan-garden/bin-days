@@ -39,6 +39,30 @@
         document.documentElement.classList.add('js');
       })();
     </script>
+    <script>
+      // Google Tag Manager (analytics), loaded only once the page has loaded and the browser is
+      // idle, so it never slows the first paint. Never on shared address links: their URL is a
+      // home address, which mustn't be sent to Google.
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        // biome-ignore lint/complexity/noArguments: gtag tells commands from data by this being `arguments`, not an array.
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      if (!location.pathname.startsWith('/address/')) {
+        addEventListener('load', () => {
+          const start = () => {
+            dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+            const tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-N6FWMDW6';
+            document.head.append(tag);
+          };
+          if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
+          else setTimeout(start, 1500);
+        });
+      }
+    </script>
   </head>
   <body>
     <div id="root"><!--seo:body--></div>
