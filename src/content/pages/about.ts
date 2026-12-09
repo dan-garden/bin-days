@@ -20,7 +20,7 @@ Some dates are marked **est.** Those are worked out from your council's regular 
 ## What it doesn't do
 
 - No ads.
-- No tracking, analytics or cookies.
+- No tracking of who you are: Google Analytics counts visits and pages, never the addresses you look up.
 - No account or sign-in.
 
 The [privacy page](/privacy) has the details.
