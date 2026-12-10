@@ -1,13 +1,12 @@
 import type { Context, Hono } from 'hono';
 import { ARTICLES } from '../content/articles.js';
-import { DATA_CSV, DATA_PATH } from '../content/pages/bin-data.js';
+import { DATA_CSV } from '../content/pages/bin-data.js';
 import { AUSTRALIAN_STATES } from '../core/types.js';
 import { BINS_CHECKED } from '../councils/bins.js';
 import {
   addressFromPath,
   councilPath,
   PAGES_PATH,
-  STATE_NAMES,
   statePath,
   suburbPath,
 } from '../councils/names.js';
@@ -16,6 +15,7 @@ import { binsCsv } from '../councils/stats.js';
 import { findSuburb, suburbsOf } from '../councils/suburbs.js';
 import type { CouncilInfo } from '../councils/types.js';
 import type { Coverage } from '../service.js';
+import { llmsFullTxt, llmsTxt } from './llms.js';
 import {
   addressPage,
   articlePage,
@@ -26,7 +26,7 @@ import {
   statePage,
   suburbPage,
 } from './pages.js';
-import { escapeHtml, type Page, renderPage, SITE_NAME } from './render.js';
+import { escapeHtml, type Page, renderPage } from './render.js';
 import { SHELL } from './shell.generated.js';
 
 export type { PageData } from './pages.js';
@@ -71,53 +71,6 @@ function sitemap(origin: string, councils: CouncilInfo[]): string {
     return `  <url><loc>${escapeHtml(origin + path)}</loc>${updated ? `<lastmod>${updated}</lastmod>` : ''}</url>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
-}
-
-/** A plain-language guide for language models, in the llms.txt format. */
-function llmsTxt(origin: string, councils: CouncilInfo[]): string {
-  return `# ${SITE_NAME}
-
-> ${SITE_NAME} tells you which household bins go out, and on which day, for a street address in Australia. It reads each council's own collection calendar. It is free, and it covers ${councils.length} councils so far.
-
-To answer "what bin day is it?" or "which bins go out this week?" for an Australian address, call the API with the address. No key is needed.
-
-## API
-
-- [Bin collection days for an address](${origin}/v1/collections?address=833%20Southport%20Nerang%20Road%2C%20Nerang%20QLD): \`GET /v1/collections?address=<street address>\`. Optional \`date=YYYY-MM-DD\`, or \`from\` and \`to\` for a range (the default is the next two weeks). The response has \`next\` (the next collection day and its bins), \`days\` (each collection day in the range) and \`services\` (each bin and how often it is collected). A bin's \`type\` is one of general, recycling, organics, food, glass, bulky or other. \`confidence\` is "confirmed" when the council stated the date and "projected" when it was worked out from the cycle, which public holidays can shift.
-- [Calendar feed for an address](${origin}/v1/calendar.ics?address=833%20Southport%20Nerang%20Road%2C%20Nerang%20QLD): \`GET /v1/calendar.ics?address=<street address>\`. The next year of collection days as an iCalendar feed that calendar apps can subscribe to. Optional \`reminder=18\` adds a reminder at that hour the evening before.
-- [Supported councils](${origin}/v1/councils): \`GET /v1/councils\`, optionally \`?state=QLD\`.
-- [Map of supported areas](${origin}/v1/coverage): GeoJSON, one feature per council.
-- [Bin collection statistics](${origin}/v1/stats): how often the councils collect each bin, their lid colours and which take food scraps, overall and by state.
-- [OpenAPI specification](${origin}/openapi.json) and [interactive documentation](${origin}/docs).
-
-Errors are JSON, \`{"error": {"code", "message"}}\`. \`ADDRESS_NOT_FOUND\` may include \`suggestions\` to retry with. \`COUNCIL_NOT_SUPPORTED\` means the address is real but its council is not covered yet.
-
-## MCP server
-
-AI assistants that support the Model Context Protocol can connect to \`${origin}/mcp\` (Streamable HTTP, no sign-in) for three read-only tools: \`get_bin_days\` (bin days for an address), \`list_councils\` and \`get_bin_statistics\`.
-
-## Data
-
-- [Australian bin collection data](${origin}${DATA_PATH}): charts and tables of how often councils collect each bin, by state. [Download as CSV](${origin}${DATA_CSV}), free to use under CC BY 4.0.
-
-## Guides
-
-${[...ARTICLES.values()]
-  .filter((article) => article.path.startsWith('/guides/'))
-  .map((article) => `- [${article.title}](${origin}${article.path}): ${article.description}`)
-  .join('\n')}
-
-## Councils
-
-Each council and suburb page gives its bins and how often they're collected, the nearest tips and transfer stations, the nearest 10c container refund points, how much kerbside waste the council's households put out and recycle (NSW and Victoria), and its homes from the 2021 Census. Each state page gives its landfill levy, container deposit scheme and bin rules.
-
-${byState(councils)
-  .map(
-    ([state, list]) =>
-      `### ${STATE_NAMES[state]}\n\n${list.map((c) => `- [${c.name}](${origin}${councilPath(c)})`).join('\n')}`,
-  )
-  .join('\n\n')}
-`;
 }
 
 /**
@@ -204,4 +157,7 @@ export function addSiteRoutes(
   });
   app.get(`/${INDEXNOW_KEY}.txt`, (c) => text(c, INDEXNOW_KEY, 'text/plain'));
   app.get('/llms.txt', (c) => text(c, llmsTxt(origin(c), registry.list()), 'text/markdown'));
+  app.get('/llms-full.txt', (c) =>
+    text(c, llmsFullTxt(origin(c), registry.list()), 'text/markdown'),
+  );
 }

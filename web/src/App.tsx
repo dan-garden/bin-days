@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, m } from 'motion/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pageHeading, STATE_NAMES } from '../../src/councils/names.js';
+import { track } from './analytics.js';
 import {
   ApiError,
   type BinDaysResult,
@@ -117,25 +118,31 @@ export function App() {
   const [councils, setCouncils] = useState<CouncilLink[]>(page.councils ?? []);
   const request = useRef<AbortController>(null);
 
-  const find = useCallback(async (submitted: string, remember = true, addressId?: string) => {
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
-    // Remembered on submit only, never while typing.
-    if (remember) store(REMEMBERED, submitted);
-    setAddress(submitted);
-    setLookup({ status: 'loading' });
-    try {
-      const result = await getCollections(submitted, controller.signal, addressId);
-      setLookup({ status: 'done', result });
-      if (remember) store(REMEMBERED_COUNCIL, result.council.id);
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      const failure =
-        error instanceof ApiError ? error : new ApiError('Something went wrong', 'INTERNAL');
-      setLookup({ status: 'failed', error: failure });
-    }
-  }, []);
+  /** Look an address up. `how` it came in is only counted, in analytics. */
+  const find = useCallback(
+    async (submitted: string, remember = true, addressId?: string, how = 'typed') => {
+      request.current?.abort();
+      const controller = new AbortController();
+      request.current = controller;
+      // Remembered on submit only, never while typing.
+      if (remember) store(REMEMBERED, submitted);
+      setAddress(submitted);
+      setLookup({ status: 'loading' });
+      try {
+        const result = await getCollections(submitted, controller.signal, addressId);
+        setLookup({ status: 'done', result });
+        if (remember) store(REMEMBERED_COUNCIL, result.council.id);
+        track('bin_lookup', { council: result.council.id, state: result.council.state, how });
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        const failure =
+          error instanceof ApiError ? error : new ApiError('Something went wrong', 'INTERNAL');
+        setLookup({ status: 'failed', error: failure });
+        track('lookup_failed', { reason: failure.code, how });
+      }
+    },
+    [],
+  );
 
   const clear = useCallback(() => {
     request.current?.abort();
@@ -147,7 +154,7 @@ export function App() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, for the address remembered from last time.
   useEffect(() => {
-    if (address) find(address, !shared);
+    if (address) find(address, !shared, undefined, shared ? 'shared link' : 'remembered');
     if (!page.councils && !page.council) getCouncils().then(setCouncils, () => {});
   }, []);
 
@@ -260,7 +267,9 @@ export function App() {
               <AddressForm
                 address={address}
                 loading={lookup.status === 'loading'}
-                onSubmit={(text, addressId) => find(text, true, addressId)}
+                onSubmit={(text, addressId) =>
+                  find(text, true, addressId, addressId ? 'picked' : 'typed')
+                }
                 onClear={clear}
               />
             )}
@@ -296,7 +305,10 @@ export function App() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                   >
-                    <Failure error={lookup.error} onPick={find} />
+                    <Failure
+                      error={lookup.error}
+                      onPick={(near) => find(near, true, undefined, 'near miss')}
+                    />
                   </m.div>
                 )}
               </AnimatePresence>

@@ -339,5 +339,16 @@ describe('files for crawlers and language models', () => {
     expect(body).toMatch(/^# Bin Days\n\n> /);
     expect(body).toContain('https://binday.test/v1/collections?address=');
     expect(body).toContain('- [City of Ballarat](https://binday.test/bin-days/vic/ballarat)');
+    // Quotable answers, a link to send people to, and the full text.
+    expect(body).toContain(
+      '[Which bin do pizza boxes go in?](https://binday.test/which-bin/pizza-boxes): ',
+    );
+    expect(body).toContain('https://binday.test/address/');
+    expect(body).toContain('(https://binday.test/llms-full.txt)');
+    const full = await get('/llms-full.txt');
+    expect(full.response.headers.get('content-type')).toContain('text/markdown');
+    expect(full.body).toContain('### Which bin do batteries go in?');
+    expect(full.body).toContain('Sources: [');
+    expect(full.body).not.toContain('](/');
   });
 });

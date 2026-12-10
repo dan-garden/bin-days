@@ -1,6 +1,7 @@
 import { Button, Checkbox, Group, Stack, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { addressPath, calendarPath } from '../../../src/councils/names.js';
+import { track } from '../analytics.js';
 
 /** The hour of the evening before that the calendar reminds at. */
 const REMINDER_HOUR = 18;
@@ -35,6 +36,9 @@ export function SaveAndShare({ address }: { address: string }) {
           <Button
             component="a"
             href={feed}
+            onClick={() =>
+              track('add_to_calendar', { calendar: 'apple or outlook', reminder: remind })
+            }
             variant="default"
             radius="xl"
             leftSection={<CalendarIcon />}
@@ -44,6 +48,7 @@ export function SaveAndShare({ address }: { address: string }) {
           <Button
             component="a"
             href={google}
+            onClick={() => track('add_to_calendar', { calendar: 'google', reminder: remind })}
             target="_blank"
             rel="noopener"
             variant="default"
@@ -84,8 +89,13 @@ function ShareButton({ address }: { address: string }) {
   const share = async () => {
     const url = location.origin + addressPath(address);
     try {
-      if (navigator.share) return await navigator.share({ title: 'Bin Days', url });
+      if (navigator.share) {
+        await navigator.share({ title: 'Bin Days', url });
+        track('share', { method: 'share sheet', content_type: 'address link' });
+        return;
+      }
       await navigator.clipboard.writeText(url);
+      track('share', { method: 'copy link', content_type: 'address link' });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {} // the visitor closed the share sheet
