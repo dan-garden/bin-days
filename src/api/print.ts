@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { escapeHtml } from '../content/markdown.js';
 import { lidPaint } from '../core/bin-types.js';
 import { toLocalDate } from '../core/date.js';
+import { holidayWords } from '../core/holidays.js';
 import type { BinType } from '../core/types.js';
 import { addressPath } from '../councils/names.js';
 import type { BinDaysResult } from '../service.js';
@@ -93,8 +94,11 @@ function monthGrid(
     ...Array.from({ length: offset }, () => '<td></td>'),
     ...Array.from({ length: count }, (_, i) => {
       const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
-      const bins = days.get(date)?.bins ?? [];
-      return `<td${bins.length ? ' class="on"' : ''}><b>${i + 1}</b>${bins.map(mark).join('')}</td>`;
+      const day = days.get(date);
+      const bins = day?.bins ?? [];
+      const holiday = day?.holiday?.status === 'check' && holidayWords(day.holiday, day.date).label;
+      const cls = [bins.length && 'on', holiday && 'hol'].filter(Boolean).join(' ');
+      return `<td${cls ? ` class="${cls}"` : ''}${holiday ? ` title="${escapeHtml(holiday)}"` : ''}><b>${i + 1}</b>${bins.map(mark).join('')}</td>`;
     }),
   ];
   const rows = Array.from(
@@ -177,6 +181,7 @@ export function printCalendarHtml(
   const estimated = result.days.some((day) =>
     day.bins.some((bin) => bin.confidence === 'projected'),
   );
+  const holidays = result.days.some((day) => day.holiday?.status === 'check');
   const legend = result.services
     .map((service) => `<li>${mark(service)} ${escapeHtml(service.name)}</li>`)
     .join('');
@@ -187,7 +192,9 @@ export function printCalendarHtml(
             (day) =>
               `<li><span>${LONG_DATE(day.date)}</span> ${day.bins
                 .map((bin) => `${mark(bin)} ${escapeHtml(bin.name)}`)
-                .join(' ')}</li>`,
+                .join(
+                  ' ',
+                )}${day.holiday && day.holiday.status !== 'normal' ? ` <em class="hol-note">${escapeHtml(holidayWords(day.holiday, day.date).label)}</em>` : ''}</li>`,
           )
           .join('')}</ol>`
       : `<div class="months m${options.months}">${months
@@ -221,6 +228,9 @@ th { font-size: 7pt; color: #777; font-weight: 600; }
 td { height: var(--cell, 8mm); vertical-align: top; border: 0.2mm solid #ddd; padding: 0.3mm; font-size: 6.5pt; white-space: nowrap; overflow: hidden; }
 td b { display: block; font-weight: 500; color: #777; line-height: 1.1; }
 td.on { background: #fafaf7; }
+td.hol { background: #fff3d6; border-color: #e8a33d; }
+.hol-key { background: #fff3d6; border: 0.3mm solid #e8a33d; border-radius: 0.6mm; }
+.hol-note { font-style: normal; color: #9a5b00; font-weight: 600; }
 .m1 td { --cell: 30mm; font-size: 10pt; } .m1 .bin { width: 8mm; height: 8mm; font-size: 10pt; }
 .m3 td { --cell: 13mm; } .m3 .bin { width: 6mm; height: 6mm; font-size: 8pt; }
 .m6 td { --cell: 12mm; }
@@ -237,7 +247,7 @@ footer { margin-top: 4mm; font-size: 8pt; color: #555; }
 ${controls(options, result.address.input)}
 <header><div><h1>${escapeHtml(options.title || 'Bin calendar')}</h1>
 <p>${escapeHtml(result.address.matched)} · ${escapeHtml(result.council.name)}</p></div>
-<ul class="legend">${legend}${estimated ? '<li><i class="bin est" style="--lid:#adb5bd"></i> Estimated: a public holiday may move it</li>' : ''}</ul></header>
+<ul class="legend">${legend}${estimated ? '<li><i class="bin est" style="--lid:#adb5bd"></i> Estimated: a public holiday may move it</li>' : ''}${holidays ? '<li><i class="bin hol-key"></i> Public holiday week: check with your council</li>' : ''}</ul></header>
 ${body}
 <footer>Bin days from ${escapeHtml(result.council.name)}'s collection calendar, by Bin Days, printed ${LONG_DATE(result.today)} ${result.today.slice(0, 4)}. Days can change around public holidays: check the latest at ${escapeHtml(link)}</footer>
 </body></html>`;

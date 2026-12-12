@@ -96,7 +96,7 @@ export function addMcpRoutes(app: Hono, service: BinDaysService): void {
             capabilities: { tools: {} },
             serverInfo: { name: 'bin-days', title: 'Bin Days', version: '1' },
             instructions:
-              'Use get_bin_days to answer when bin day is, or which bins go out, for an Australian street address. Dates marked "projected" are worked out from the regular cycle, so a public holiday can move them.',
+              'Use get_bin_days to answer when bin day is, or which bins go out, for an Australian street address. Dates marked "projected" are worked out from the regular cycle, so a public holiday can move them. A day with a "holiday" falls on or after a public holiday that week: tell the user the council may move it.',
           }),
         );
       }

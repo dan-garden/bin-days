@@ -387,6 +387,26 @@ body::before {
   cursor: help;
 }
 
+/* A public holiday may move this day: amber, readable on both themes. */
+.holiday-note {
+  margin-top: 0.35rem;
+  color: #9a5b00;
+}
+
+[data-mantine-color-scheme="dark"] .holiday-note {
+  color: #ffc078;
+}
+
+.holiday-note.moved,
+.holiday-note.normal {
+  color: inherit;
+  font-weight: 500;
+}
+
+.holiday-check {
+  font-weight: 400;
+}
+
 .action-card {
   display: flex;
   flex-wrap: wrap;
