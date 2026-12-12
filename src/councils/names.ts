@@ -18,6 +18,31 @@ export const STATE_NAMES: Record<AustralianState, string> = {
  * Ballarat" and "Canberra (ACT Government)" become "Brisbane", "Ballarat" and
  * "Canberra".
  */
+/**
+ * The short names people search for some councils, e.g. "MRSC bin days" (from Search Console
+ * queries). Named on the council's page so those searches find it.
+ */
+const SEARCHED_AS: Record<string, string[]> = {
+  'qld/gold-coast': ['GCCC'],
+  'qld/brisbane': ['BCC'],
+  'qld/toowoomba': ['TRC'],
+  'qld/moreton-bay': ['MBRC'],
+  'sa/tea-tree-gully': ['TTG'],
+  'vic/macedon-ranges': ['MRSC'],
+  'vic/mildura': ['MRCC'],
+  'vic/hume': ['HCC'],
+  'vic/mornington-peninsula': ['MPSC'],
+  'vic/greater-geelong': ['COGG'],
+  'nsw/queanbeyan-palerang': ['QPRC'],
+  'nsw/blue-mountains': ['BMCC'],
+};
+
+/** A council's full name with any short name people search it by: "City of Gold Coast (GCCC)". */
+export const councilWithShortName = (council: { id: string; name: string }) => {
+  const short = SEARCHED_AS[council.id];
+  return short ? `${council.name} (${short.join(', ')})` : council.name;
+};
+
 export function shortCouncilName(name: string): string {
   return name
     .replace(/ \(.*\)$/, '')
