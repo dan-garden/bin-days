@@ -1,4 +1,4 @@
-import { Button, Checkbox, Group, Stack, Text, Title } from '@mantine/core';
+import { Button, Checkbox, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useState } from 'react';
 import { addressPath, calendarPath } from '../../../src/councils/names.js';
 import { track } from '../analytics.js';
@@ -13,12 +13,22 @@ const REMINDER_HOUR = 18;
 export function SaveAndShare({ address }: { address: string }) {
   const [remind, setRemind] = useState(true);
   const path = calendarPath(address, remind ? REMINDER_HOUR : undefined);
-  // Calendar apps subscribe to a `webcal:` address, and fetch it again every so often.
-  // Google fetches the feed itself, so it is given the ordinary address.
+  // Calendar apps subscribe to a `webcal:` address, and fetch it again every so often. Google's
+  // own subscribe link takes the same address as `cid` (undocumented, but the form that works).
   const feed = `webcal://${location.host}${path}`;
-  const google = `https://calendar.google.com/calendar/r?${new URLSearchParams({
-    cid: location.origin + path,
-  })}`;
+  const google = `https://calendar.google.com/calendar/render?${new URLSearchParams({ cid: feed })}`;
+  // Outlook on the web and Android calendar apps can't open a `webcal:` link: they take a pasted one.
+  const [link, setLink] = useState<'copied' | 'shown'>();
+  const copyFeed = async () => {
+    track('add_to_calendar', { calendar: 'copied link', reminder: remind });
+    try {
+      await navigator.clipboard.writeText(location.origin + path);
+      setLink('copied');
+    } catch {
+      // No clipboard (blocked, or an older browser): show the link to copy by hand.
+      setLink('shown');
+    }
+  };
 
   return (
     <Stack gap="xs">
@@ -44,7 +54,7 @@ export function SaveAndShare({ address }: { address: string }) {
             radius="xl"
             leftSection={<CalendarIcon />}
           >
-            Apple or Outlook
+            Apple or Outlook app
           </Button>
           <Button
             component="a"
@@ -57,6 +67,9 @@ export function SaveAndShare({ address }: { address: string }) {
             leftSection={<CalendarIcon />}
           >
             Google Calendar
+          </Button>
+          <Button variant="default" radius="xl" onClick={copyFeed} leftSection={<LinkIcon />}>
+            {link === 'copied' ? 'Link copied' : 'Copy calendar link'}
           </Button>
           <Button
             component="a"
@@ -71,6 +84,26 @@ export function SaveAndShare({ address }: { address: string }) {
             Print or PDF
           </Button>
         </Group>
+        {link && (
+          <Stack gap={6} className="action-card-wide" role="status">
+            {link === 'shown' && (
+              <TextInput
+                readOnly
+                aria-label="Calendar link"
+                value={location.origin + path}
+                onFocus={(event) => event.currentTarget.select()}
+              />
+            )}
+            <Text size="sm">
+              Outlook on the web: Calendar, Add calendar, Subscribe from web, then paste. Android:
+              paste it into an app such as ICSx⁵.
+            </Text>
+          </Stack>
+        )}
+        <Text size="sm" c="dimmed" className="action-card-wide">
+          Google Calendar on Android: after adding it, open the app's Settings, tap the new calendar
+          and turn on Sync. New calendars can take a few hours to fill in.
+        </Text>
         <Checkbox
           className="action-card-wide"
           size="sm"
@@ -170,6 +203,24 @@ function PrintIcon() {
     >
       <path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3" />
       <rect x="7" y="14" width="10" height="7" />
+    </svg>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
     </svg>
   );
 }
