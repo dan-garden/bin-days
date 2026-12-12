@@ -11,6 +11,7 @@ import {
 } from '@mantine/core';
 import { m } from 'motion/react';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { holidayWords } from '../../../src/core/holidays.js';
 import type { Bin, BinDaysResult, CollectionDay, ServiceSummary } from '../api.js';
 import { daysUntil, formatDate, lidPaint, lidStripe, relativeDay, tidyAddress } from '../lib.js';
 import { canDraw3d } from '../webgl.js';
@@ -207,6 +208,7 @@ function StreetCaption({
           </span>
         ))}
       </Group>
+      <HolidayNote day={day} />
       {place}
     </div>
   );
@@ -246,6 +248,7 @@ function NextCollection({ day, today }: { day: CollectionDay; today: string }) {
           {formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}
           {nudge && <Text span c="dimmed">{` · ${nudge}`}</Text>}
         </Text>
+        <HolidayNote day={day} />
       </div>
       <Group gap="lg" align="flex-start" wrap="wrap">
         {day.bins.map((bin, index) => (
@@ -292,6 +295,7 @@ function DayRow({ day, today }: { day: CollectionDay; today: string }) {
             <BinChip key={bin.name} bin={bin} />
           ))}
         </Group>
+        <HolidayNote day={day} />
       </div>
     </div>
   );
@@ -306,6 +310,20 @@ function BinChip({ bin }: { bin: Bin }) {
       </Text>
       {bin.confidence === 'projected' && <Estimated />}
     </Group>
+  );
+}
+
+/** A public holiday this week, and what the council has said about it: plain to see, not a tooltip. */
+function HolidayNote({ day }: { day: CollectionDay }) {
+  if (!day.holiday) return null;
+  const { label } = holidayWords(day.holiday, day.date);
+  const check = day.holiday.status === 'check';
+  return (
+    <Text size="sm" fw={600} className={`holiday-note ${day.holiday.status}`} role="note">
+      <span aria-hidden="true">{check ? '⚠ ' : '✓ '}</span>
+      {label}
+      {check && <span className="holiday-check">. Check your council's website.</span>}
+    </Text>
   );
 }
 

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { addDays } from '../core/date.js';
+import { holidayWords } from '../core/holidays.js';
 import type { LocalDate } from '../core/types.js';
 import type { BinDaysResult } from '../service.js';
 
@@ -54,7 +55,7 @@ export function toCalendar(result: BinDaysResult, options: CalendarOptions): str
     'REFRESH-INTERVAL;VALUE=DURATION:P1D',
     'X-PUBLISHED-TTL:P1D',
   ];
-  for (const { date, bins } of days) {
+  for (const { date, bins, holiday } of days) {
     const estimated = bins.some((bin) => bin.confidence === 'projected');
     lines.push(
       'BEGIN:VEVENT',
@@ -62,9 +63,13 @@ export function toCalendar(result: BinDaysResult, options: CalendarOptions): str
       `DTSTAMP:${day(today)}T000000Z`,
       `DTSTART;VALUE=DATE:${day(date)}`,
       `DTEND;VALUE=DATE:${day(addDays(date, 1))}`,
-      `SUMMARY:${escapeText(`Bins: ${bins.map((bin) => bin.name).join(', ')}`)}`,
+      `SUMMARY:${escapeText(`Bins: ${bins.map((bin) => bin.name).join(', ')}${holiday && holiday.status !== 'normal' ? ` (${holidayWords(holiday, date).label})` : ''}`)}`,
       `DESCRIPTION:${escapeText(
-        [`${address.matched} (${result.council.name})`, estimated && ESTIMATED, options.origin]
+        [
+          `${address.matched} (${result.council.name})`,
+          holiday ? holidayWords(holiday, date).sentence : estimated && ESTIMATED,
+          options.origin,
+        ]
           .filter(Boolean)
           .join('\n'),
       )}`,

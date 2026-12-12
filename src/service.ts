@@ -2,6 +2,7 @@ import { formatStreetLine, parseAustralianAddress } from './core/address.js';
 import { type Cache, MemoryCache, memoize } from './core/cache.js';
 import { addDays, compareDates, daysBetween, today, type Weekday, weekday } from './core/date.js';
 import { addressNotFound, BinDaysError, councilNotSupported, invalidInput } from './core/errors.js';
+import { type CouncilHolidays, type DayHoliday, dayHoliday, movedTo } from './core/holidays.js';
 import { createHttpClient, type HttpClient } from './core/http.js';
 import { createLimiter } from './core/limit.js';
 import { collectionsInRange, intervalDays, nextCollection } from './core/schedule.js';
@@ -16,6 +17,7 @@ import type {
   LocalDate,
   ResolvedAddress,
 } from './core/types.js';
+import { COUNCIL_HOLIDAYS } from './councils/holidays.js';
 import { createDefaultRegistry } from './councils/index.js';
 import type { CouncilRegistry } from './councils/registry.js';
 import type { CouncilAdapter, CouncilInfo } from './councils/types.js';
@@ -65,6 +67,11 @@ export interface CollectionDay {
   date: LocalDate;
   weekday: Weekday;
   bins: Array<{ type: BinType; name: string; colour?: string; confidence: Confidence }>;
+  /**
+   * A public holiday on this day, or earlier in its week, that may move the estimated bins.
+   * Only on days with an estimated or moved bin: other dates the council publishes already allow for holidays.
+   */
+  holiday?: DayHoliday;
 }
 
 /** The stable response contract, the same for every council. */
@@ -195,8 +202,10 @@ export class BinDaysService {
       today: todayLocal,
       range: { from, to },
       services: schedule.services.map((s) => summarise(s, todayLocal)),
-      days: groupByDay(events),
-      next: nextDay(schedule.services, todayLocal),
+      days: groupByDay(events, adapter.state, COUNCIL_HOLIDAYS[adapter.id]).filter(
+        (day) => compareDates(day.date, to) <= 0,
+      ),
+      next: nextDay(schedule.services, todayLocal, adapter.state, COUNCIL_HOLIDAYS[adapter.id]),
       ...(schedule.sourceUrl ? { source: schedule.sourceUrl } : {}),
     };
   }
@@ -402,22 +411,51 @@ function summarise(service: BinService, from: LocalDate): ServiceSummary {
   };
 }
 
-function groupByDay(events: CollectionEvent[]): CollectionDay[] {
-  const days = new Map<LocalDate, CollectionDay>();
-  for (const { date, ...bin } of events) {
+/**
+ * Collection events grouped by day, with council-announced holiday moves applied and each
+ * estimated day's public holiday noted. Other dates a council publishes already allow for
+ * holidays, so they're left alone.
+ */
+function groupByDay(
+  events: CollectionEvent[],
+  state?: AustralianState,
+  council?: CouncilHolidays,
+): CollectionDay[] {
+  const days = new Map<LocalDate, CollectionDay & { moved?: boolean }>();
+  const placed = events.map((event): CollectionEvent & { moved?: boolean } => {
+    // A move the council announced applies to its own listed dates too: some feeds (e.g. the
+    // ACT's) give the usual day even when the council's holiday notice moves it.
+    const to = movedTo(event.date, council);
+    return to ? { ...event, date: to, moved: true } : event;
+  });
+  for (const { date, moved, ...bin } of placed.sort((a, b) => compareDates(a.date, b.date))) {
     let day = days.get(date);
     if (!day) {
       day = { date, weekday: weekday(date), bins: [] };
       days.set(date, day);
     }
+    if (moved) day.moved = true;
     day.bins.push(bin);
   }
-  return [...days.values()];
+  return [...days.values()].map(({ moved, ...day }) => {
+    const holiday =
+      moved || day.bins.some((bin) => bin.confidence === 'projected')
+        ? dayHoliday(state, day.date, council, moved === true)
+        : undefined;
+    return holiday ? { ...day, holiday } : day;
+  });
 }
 
-function nextDay(services: BinService[], from: LocalDate): CollectionDay | null {
+function nextDay(
+  services: BinService[],
+  from: LocalDate,
+  state?: AustralianState,
+  council?: CouncilHolidays,
+): CollectionDay | null {
   const dates = services.map((s) => nextCollection(s, from)).filter((d) => d !== undefined);
   if (!dates.length) return null;
   const first = dates.sort(compareDates)[0]!;
-  return groupByDay(collectionsInRange(services, first, first))[0] ?? null;
+  // A week on, so a collection moved a day or two by a holiday still lands in it.
+  const days = groupByDay(collectionsInRange(services, first, addDays(first, 7)), state, council);
+  return days.find((day) => compareDates(day.date, from) >= 0) ?? null;
 }

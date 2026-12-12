@@ -100,6 +100,10 @@ const Day = z.strictObject({
       }),
     }),
   ),
+  holiday: z.object({ name: z.string(), date }).optional().meta({
+    description:
+      "A public holiday in the council's state on this day, or earlier in its week, that may move the projected bins. Only on days with a projected bin.",
+  }),
 });
 
 export const CollectionsResponse = z.strictObject({

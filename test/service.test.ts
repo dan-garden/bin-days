@@ -495,3 +495,34 @@ describe('printable calendar', () => {
     expect(await bad.text()).toContain('months must be 1, 3, 6 or 12');
   });
 });
+
+describe('public holidays in a lookup', () => {
+  it("flags estimated collections on a holiday in the council's state", async () => {
+    const { service } = makeService();
+    const result = await service.lookup({
+      address: '1 Test St',
+      from: d('2026-12-21'),
+      to: d('2027-01-03'),
+    });
+    const on = (date: string) => result.days.find((day) => day.date === date);
+    expect(on('2026-12-25')?.holiday).toEqual({
+      name: 'Christmas Day',
+      date: '2026-12-25',
+      status: 'check',
+    });
+    expect(on('2027-01-01')?.holiday).toEqual({
+      name: "New Year's Day",
+      date: '2027-01-01',
+      status: 'check',
+    });
+    // An ordinary week stays as it was.
+    const later = await service.lookup({ address: '1 Test St', date: d('2027-01-08') });
+    expect(later.days[0]?.holiday).toBeUndefined();
+  });
+
+  it('notes the holiday in the calendar feed', async () => {
+    const app = createApp(makeService().service);
+    const ics = await (await app.request('/v1/calendar.ics?address=1%20Test%20St')).text();
+    expect(ics).toContain('(Christmas Day: may move)');
+  });
+});
