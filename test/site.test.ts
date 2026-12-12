@@ -44,7 +44,12 @@ describe('website pages', () => {
   it('serves the home page as the UI with crawlable content in it', async () => {
     const { response, body } = await get('/');
     expect(response.headers.get('cache-control')).toContain('s-maxage');
-    expect(body).toContain('<title>Bin Days: which bins go out this week?</title>');
+    expect(body).toContain(
+      '<title>Find your bin day: which bins go out this week? | Bin Days</title>',
+    );
+    // The questions people search, answered on the page and in its FAQ markup.
+    expect(body).toContain('<summary>What bins go out this week?</summary>');
+    expect(body).toContain('"@type":"FAQPage"');
     expect(body).not.toContain('<title>Default</title>');
     expect(body).toContain('<link rel="canonical" href="https://binday.test/" />');
     expect(body).toContain(
@@ -59,7 +64,7 @@ describe('website pages', () => {
 
   it('gives each council its own page, title and data for the UI', async () => {
     const { body } = await get('/bin-days/QLD/brisbane');
-    expect(body).toContain('<title>Brisbane bin days &amp; bin collection calendar | QLD</title>');
+    expect(body).toContain('<title>Brisbane bin days: which bins go out this week | QLD</title>');
     expect(body).toContain(
       '<link rel="canonical" href="https://binday.test/bin-days/qld/brisbane" />',
     );
@@ -120,7 +125,8 @@ describe('website pages', () => {
 
   it('gives each state a page listing its councils', async () => {
     const { body } = await get('/bin-days/VIC');
-    expect(body).toContain("<title>Victoria bin days: find your council's collection day</title>");
+    expect(body).toContain('<title>VIC bin days: which bins go out this week | Victoria</title>');
+    expect(body).toMatch(/Find your bin day in Victoria: Ballarat\./);
     expect(body).toContain('<link rel="canonical" href="https://binday.test/bin-days/vic" />');
     expect(body).toContain('<a href="/bin-days/vic/ballarat">Ballarat bin day</a>');
     expect(body).not.toContain('/bin-days/qld/brisbane');

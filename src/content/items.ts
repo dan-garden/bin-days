@@ -51,6 +51,22 @@ export function itemQuestion(item: Item, short = false) {
   return `Which bin ${plural ? 'do' : 'does'} ${name} go in?`;
 }
 
+/** "Are pizza boxes recyclable?": how many people search for it, rather than "which bin". */
+export function recyclableQuestion(item: Item) {
+  const bare = item.name.replace(/\s*\(.*\)$/, '');
+  const plural = /s$/.test(bare) && !/ss$/.test(bare);
+  return `${plural ? 'Are' : 'Is'} ${bare.charAt(0).toLowerCase() + bare.slice(1)} recyclable?`;
+}
+
+const recyclableAnswer = (item: Item) =>
+  item.bin === 'recycling' || item.bin === 'glass'
+    ? `Yes: ${item.answer}`
+    : item.bin === 'organics'
+      ? `Not in the yellow recycling bin, but it can be composted: ${item.answer}`
+      : item.bin === 'none'
+        ? `Not in any household bin: ${item.answer}`
+        : `Not in the yellow recycling bin: ${item.answer}`;
+
 const card = (item: Item) => {
   const bin = BINS[item.bin];
   return `<p class="bin-answer" style="--lid:${bin.colour}"><strong>${escapeHtml(bin.name)}</strong> <span>${escapeHtml(bin.lid)}</span></p>`;
@@ -69,6 +85,7 @@ export function itemArticle(item: Item): Article {
       : '',
     item.dropOff ? `## Where to take it\n\n${item.dropOff}` : '',
     item.varies ? `## Does it depend on my council?\n\n${item.varies}` : '',
+    `## ${recyclableQuestion(item)}\n\n${recyclableAnswer(item)}`,
     `## Check your own bins\n\nCouncils don't all collect the same bins, and some take more than others. [Look up your address](/) to see your bins and your bin day, or read [what each lid colour means](/guides/bin-lid-colours).`,
     `## Sources\n\n${item.sources.map((source) => `- [${source.name}](${source.url})`).join('\n')}`,
     others.length
@@ -107,6 +124,11 @@ export function itemArticle(item: Item): Article {
               '@type': 'Answer',
               text: [item.answer, item.varies].filter(Boolean).join(' '),
             },
+          },
+          {
+            '@type': 'Question',
+            name: recyclableQuestion(item),
+            acceptedAnswer: { '@type': 'Answer', text: recyclableAnswer(item) },
           },
         ],
       },

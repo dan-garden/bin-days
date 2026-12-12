@@ -1,4 +1,4 @@
-import { binsOf, describeBins, listBins } from '../councils/bins.js';
+import { binsOf, describeBins, howOften, listBins } from '../councils/bins.js';
 import { shortCouncilName, sourceDescription } from '../councils/names.js';
 import { takesFood } from '../councils/stats.js';
 
@@ -29,6 +29,7 @@ export function placeFaq({ council, suburb }: Place): Faq[] {
   const bins = binsOf(council.id);
   const weekly = bins.filter((bin) => bin.frequency === 'weekly');
   const lessOften = bins.filter((bin) => bin.frequency !== 'weekly');
+  const general = bins.find((bin) => bin.type === 'general');
   const site = council.website ? `[${council.name}'s website](${council.website})` : council.name;
   return [
     {
@@ -40,6 +41,14 @@ export function placeFaq({ council, suburb }: Place): Faq[] {
           {
             question: `Which bins does ${council.name} collect in ${where}?`,
             answer: `Most homes have ${describeBins(bins)}. Some properties have different bins, or extra ones on request. Your address shows the bins you have.`,
+          },
+        ]
+      : []),
+    ...(general
+      ? [
+          {
+            question: `When is rubbish collection in ${where}?`,
+            answer: `${council.name} collects rubbish (the general waste bin) ${howOften(general.frequency) || 'on a set day'}, on a day that depends on your street. Type your address at the top of this page to see your rubbish collection day and the other bins that go out.`,
           },
         ]
       : []),

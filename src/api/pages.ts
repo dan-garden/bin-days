@@ -10,6 +10,7 @@ import { binsOf, type CouncilBin, describeBins, howOften, lidColour } from '../c
 import {
   addressPath,
   councilPath,
+  councilWithShortName,
   STATE_NAMES,
   shortCouncilName,
   sourceDescription,
@@ -19,6 +20,7 @@ import {
 import { nearestSuburbs, type Suburb, suburbsOf } from '../councils/suburbs.js';
 import type { CouncilInfo } from '../councils/types.js';
 import { boundsOf, centreOf, distanceKm } from '../geo/bounds.js';
+import { councilHomes } from '../places/census.js';
 import { localFaq } from '../places/faq.js';
 import { councilFacts, type LocalFacts, stateFacts, suburbFacts } from '../places/index.js';
 import type { Coverage } from '../service.js';
@@ -76,6 +78,40 @@ export interface PageData {
 
 const HOME = { name: SITE_NAME, path: '/' };
 
+/** The questions people most often search before finding Bin Days (from Search Console). */
+const homeFaq: Faq[] = [
+  {
+    question: 'What bins go out this week?',
+    answer:
+      "It depends on your street: most councils collect general waste every week, and recycling and the green bin on alternate weeks. Type your address above to see this week's bins and the weeks after. [Why the bins change each week](/guides/what-bins-go-out-this-week).",
+  },
+  {
+    question: 'When is bin day in my area?',
+    answer:
+      'Bin day is set street by street, so two houses in the same suburb can have different days. Type your address above and Bin Days asks your council for your exact day. You can also [pick your council](#coverage).',
+  },
+  {
+    question: 'Is it the yellow bin or the green bin this week?',
+    answer:
+      'Your address shows which bins go out, with their lid colours, for this week and the weeks after. In most areas the yellow recycling bin and the green bin take turns each fortnight. [What each lid colour means](/guides/bin-lid-colours).',
+  },
+  {
+    question: 'What bins go out tonight?',
+    answer:
+      "Bins go out the night before collection. Look up your address to see tomorrow's bins: if your bin day is tomorrow, Bin Days says to put them out tonight.",
+  },
+  {
+    question: 'How do I find my bin day?',
+    answer:
+      "Type your street address into the box at the top of this page. Bin Days finds your council and reads your day from the council's own system, for free, with no app or account.",
+  },
+  {
+    question: 'Can I get a reminder before bin night?',
+    answer:
+      'Yes. After looking up your address, choose **Add to your calendar**: your calendar gets a year of bin days that updates itself, with a reminder the evening before. [How to set it up](/guides/bin-day-calendar).',
+  },
+];
+
 /** A place's description, ending with what to do when there's room: search results show about 160 characters. */
 const withAsk = (text: string) => {
   const ask = `${text} Type your address for your day and this week's bins.`;
@@ -104,15 +140,21 @@ export function homePage(councils: CouncilInfo[]): Page {
     places.includes(p),
   );
   const including = sample.length ? `, including ${sample.join(', ')}` : '';
-  const description = `Type your address to see your next bin collection day and which bins go out: general waste, recycling or green waste. Free for ${councils.length} Australian councils${including}.`;
+  const lead = `Find your bin day: type your address to see which bins go out this week, and tonight. Free for ${councils.length} Australian councils`;
+  // The sample councils only if they fit in what search results show (about 160 characters).
+  const description = `${lead}${lead.length + including.length < 160 ? including : ''}.`;
+  const faq = homeFaq.map(({ question, answer }) => ({ question, answer: markdownToHtml(answer) }));
   return {
     path: '/',
-    title: `${SITE_NAME}: which bins go out this week?`,
+    title: `Find your bin day: which bins go out this week? | ${SITE_NAME}`,
     description,
     trail: [HOME],
-    data: { councils: councils.map(asLink) },
+    data: { councils: councils.map(asLink), faq },
+    schema: () => [faqSchema(faq)],
     body: [
       `<p>${escapeHtml(description)}</p>`,
+      '<h2>Common questions</h2>',
+      faqHtml(faq),
       '<h2>Supported councils</h2>',
       ...byState(councils).flatMap(([state, list]) => [
         `<h3>${link(statePath(state), `${STATE_NAMES[state]} bin days`)}</h3>`,
@@ -139,10 +181,16 @@ export function addressPage(address: string, councils: CouncilInfo[]): Page {
 export function statePage(state: AustralianState, councils: CouncilInfo[]): Page {
   const name = STATE_NAMES[state];
   const inState = councils.filter((c) => c.state === state);
-  const description = `Find your bin collection day in ${name}. Pick your council or type your address to see which bins go out this week, for ${inState.length} ${name} council${inState.length === 1 ? '' : 's'}.`;
+  // The councils most people in the state live in, named so a search for them finds this page.
+  const biggest = [...inState]
+    .sort((a, b) => (councilHomes(b.id)?.population ?? 0) - (councilHomes(a.id)?.population ?? 0))
+    .slice(0, 3)
+    .map((c) => shortCouncilName(c.name));
+  const more = inState.length - biggest.length;
+  const description = `Find your bin day in ${name}: ${biggest.join(', ')}${more ? ` and ${more} more council${more === 1 ? '' : 's'}` : ''}. Type your address to see which bins go out this week, free.`;
   return {
     path: statePath(state),
-    title: `${name} bin days: find your council's collection day`,
+    title: `${state} bin days: which bins go out this week | ${name}`,
     description,
     trail: [HOME, { name, path: statePath(state) }],
     image: { path: coverPath({ path: statePath(state) }), alt: `${name} bin days` },
@@ -256,11 +304,13 @@ export function councilPage(council: CouncilInfo, nearby: CouncilLink[]): Page {
     suburbs: suburbsOf(council.id).map((s) => s.name),
     local,
   };
-  const collects = data.bins?.length ? ` ${council.name} collects ${describeBins(data.bins)}.` : '';
+  const collects = data.bins?.length
+    ? ` ${councilWithShortName(council)} collects ${describeBins(data.bins)}.`
+    : '';
   const description = withAsk(`When is bin day in ${place}?${collects}`);
   return {
     path: councilPath(council),
-    title: `${place} bin days & bin collection calendar | ${council.state}`,
+    title: `${place} bin days: which bins go out this week | ${council.state}`,
     description,
     trail: [
       HOME,
