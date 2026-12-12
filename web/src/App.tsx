@@ -132,7 +132,17 @@ export function App() {
         const result = await getCollections(submitted, controller.signal, addressId);
         setLookup({ status: 'done', result });
         if (remember) store(REMEMBERED_COUNCIL, result.council.id);
-        track('bin_lookup', { council: result.council.id, state: result.council.state, how });
+        // The suburb and postcode, never the street: Google Analytics mustn't get a home's address.
+        const { suburb, postcode } = result.address.parts;
+        track('bin_lookup', {
+          council: result.council.id,
+          state: result.council.state,
+          how,
+          ...(suburb
+            ? { suburb: suburb.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) }
+            : {}),
+          ...(postcode ? { postcode } : {}),
+        });
       } catch (error) {
         if (controller.signal.aborted) return;
         const failure =
