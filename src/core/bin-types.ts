@@ -28,3 +28,19 @@ export const DEFAULT_COLOURS: Partial<Record<BinType, string>> = {
   organics: 'lime',
   glass: 'purple',
 };
+
+/** Lid colours as the API names them, as paint: the site's and the printed calendar's. */
+export const LID_PAINT: Record<string, string> = {
+  red: '#e03131',
+  yellow: '#fcc419',
+  lime: '#82c91e',
+  green: '#2f9e44',
+  purple: '#9c36b5',
+  blue: '#228be6',
+};
+
+/** A bin's lid as paint: its council's colour, or the usual one for its type, or grey. */
+export function lidPaint(bin: { type: BinType; colour?: string | undefined }): string {
+  const usual = bin.type === 'food' ? 'lime' : DEFAULT_COLOURS[bin.type];
+  return LID_PAINT[bin.colour ?? ''] ?? LID_PAINT[usual ?? ''] ?? '#868e96';
+}

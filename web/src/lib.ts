@@ -1,4 +1,5 @@
 import { titleCase } from '../../src/core/address.js';
+import { LID_PAINT, lidPaint } from '../../src/core/bin-types.js';
 import type { AustralianState, BinType } from '../../src/core/types.js';
 
 /** Pure helpers for the UI: dates, bin colours and map geometry. No DOM, so they're unit tested. */
@@ -25,28 +26,8 @@ export function formatDate(date: string, options: Intl.DateTimeFormatOptions): s
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-AU', { timeZone: 'UTC', ...options });
 }
 
-/** Lid colours as the API names them, as paint. */
-export const LID_PAINT: Record<string, string> = {
-  red: '#e03131',
-  yellow: '#fcc419',
-  lime: '#82c91e',
-  green: '#2f9e44',
-  purple: '#9c36b5',
-  blue: '#228be6',
-};
-
-/** The usual Australian lid for each bin type, for when a council doesn't say. */
-const USUAL_LID: Partial<Record<BinType, string>> = {
-  general: 'red',
-  recycling: 'yellow',
-  organics: 'lime',
-  food: 'lime',
-  glass: 'purple',
-};
-
-export function lidPaint(bin: { type: BinType; colour?: string | undefined }): string {
-  return LID_PAINT[bin.colour ?? ''] ?? LID_PAINT[USUAL_LID[bin.type] ?? ''] ?? '#868e96';
-}
+// Lid paint is shared with the server's printed calendar.
+export { LID_PAINT, lidPaint };
 
 /**
  * The site's signature: a bar split into the lid colours of some bins, as a CSS

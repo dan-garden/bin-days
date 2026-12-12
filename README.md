@@ -44,6 +44,8 @@ npm run cli -- "833 Southport Nerang Road, Nerang QLD"
 
 The figures behind `/v1/stats` are also a page, [/data/bin-collections](https://bindays.au/data/bin-collections), with a CSV download under CC BY 4.0.
 
+`/print?address=<address>` is a printable bin calendar for the fridge, or to save as a PDF: choose 1, 3, 6 or 12 months, a calendar or a list of dates, colour or ink saver, the first day of the week, A4 or Letter, and a title.
+
 On the website, `/address/<address>` opens straight on that address's bins, so a result can be shared as a link.
 
 `/v1/collections` also takes `date=YYYY-MM-DD`, or `from` and `to` for a range. Without them you get the next two weeks.

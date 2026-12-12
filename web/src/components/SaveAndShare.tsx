@@ -29,7 +29,8 @@ export function SaveAndShare({ address }: { address: string }) {
         <div>
           <Text fw={600}>Add to your calendar</Text>
           <Text size="sm" c="dimmed">
-            A year of bin days that updates itself when dates change.
+            A year of bin days that updates itself when dates change, or a calendar to print for the
+            fridge.
           </Text>
         </div>
         <Group gap="xs">
@@ -56,6 +57,18 @@ export function SaveAndShare({ address }: { address: string }) {
             leftSection={<CalendarIcon />}
           >
             Google Calendar
+          </Button>
+          <Button
+            component="a"
+            href={`/print?${new URLSearchParams({ address })}`}
+            onClick={() => track('add_to_calendar', { calendar: 'print', reminder: false })}
+            target="_blank"
+            rel="noopener"
+            variant="default"
+            radius="xl"
+            leftSection={<PrintIcon />}
+          >
+            Print or PDF
           </Button>
         </Group>
         <Checkbox
@@ -140,5 +153,23 @@ function ShareIcon() {
     <Icon>
       <path d="M12 15V3M8 7l4-4 4 4M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6" />
     </Icon>
+  );
+}
+
+function PrintIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    >
+      <path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3" />
+      <rect x="7" y="14" width="10" height="7" />
+    </svg>
   );
 }
