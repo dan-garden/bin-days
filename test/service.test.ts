@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/api/app.js';
 import { CollectionsResponse, CoverageResponse, type openApiDocument } from '../src/api/openapi.js';
+import { printRange } from '../src/api/print.js';
 import { MemoryCache } from '../src/core/cache.js';
 import { BinDaysError, type BinDaysErrorCode } from '../src/core/errors.js';
 import { CouncilRegistry } from '../src/councils/registry.js';
@@ -445,5 +446,52 @@ describe('address suggestions', () => {
     const failing = makeService('99999', suggester(true));
     await failing.service.lookup({ address: '1 Test St, Testville QLD 4000', addressId: 'GAQLD1' });
     expect(failing.geocoder.geocode).toHaveBeenCalled();
+  });
+});
+
+describe('printable calendar', () => {
+  it('covers whole months, across a year end', () => {
+    expect(printRange({ months: 12, start: '2026-12' }, '2026-11-10')).toEqual({
+      from: '2026-12-01',
+      to: '2027-11-30',
+    });
+    expect(printRange({ months: 1, start: undefined }, '2028-02-14')).toEqual({
+      from: '2028-02-01',
+      to: '2028-02-29',
+    });
+  });
+
+  it('prints a month with each bin day marked, kept out of search', async () => {
+    const app = createApp(makeService().service);
+    const res = await app.request('/print?address=1%20Test%20St&months=1&start=2026-11');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-robots-tag')).toBe('noindex');
+    const html = await res.text();
+    expect(html).toContain('<h2>November 2026</h2>');
+    // Rubbish every Friday: the 13th is marked with its letter, the Thursday before isn't.
+    expect(html).toMatch(
+      /<td class="on"><b>13<\/b><i class="bin[^"]*" style="--lid:#e03131">G<\/i>/,
+    );
+    expect(html).toContain('<td><b>12</b></td>');
+    expect(html).toContain('<option value="1" selected>1 month</option>');
+  });
+
+  it('prints a list instead, in ink-saver style, with a title', async () => {
+    const app = createApp(makeService().service);
+    const html = await (
+      await app.request(
+        '/print?address=1%20Test%20St&months=3&layout=list&ink=saver&title=The%20Smiths',
+      )
+    ).text();
+    expect(html).toContain('<ol class="list">');
+    expect(html).toContain('class="ink-saver"');
+    expect(html).toContain('<h1>The Smiths</h1>');
+  });
+
+  it('explains what went wrong rather than printing nothing', async () => {
+    const app = createApp(makeService().service);
+    const bad = await app.request('/print?address=1%20Test%20St&months=5');
+    expect(bad.status).toBe(400);
+    expect(await bad.text()).toContain('months must be 1, 3, 6 or 12');
   });
 });

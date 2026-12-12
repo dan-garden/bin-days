@@ -2,7 +2,7 @@ import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { normaliseState } from '../core/address.js';
-import { secondsUntilMidnight } from '../core/date.js';
+import { secondsUntilMidnight, today } from '../core/date.js';
 import { BinDaysError, type BinDaysErrorCode } from '../core/errors.js';
 import { binStats } from '../councils/stats.js';
 import type { BinDaysService } from '../service.js';
@@ -16,6 +16,7 @@ import {
   DOCS_HTML,
   openApiDocument,
 } from './openapi.js';
+import { PrintQuery, printCalendarHtml, printErrorHtml, printRange } from './print.js';
 
 const STATUS: Record<BinDaysErrorCode, ContentfulStatusCode> = {
   INVALID_INPUT: 400,
@@ -148,6 +149,31 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
     if (!parsed.success) throw badQuery(parsed.error);
     c.header('cache-control', 'private, max-age=300');
     return c.json({ suggestions: await service.suggestAddresses(parsed.data.q, caller(c)) });
+  });
+
+  /**
+   * GET /print?address=…&months=12&layout=months&ink=colour: a printable bin calendar for the
+   * address (src/api/print.ts), for the fridge or to save as a PDF. Never indexed: it's an address.
+   */
+  app.get('/print', async (c) => {
+    c.header('x-robots-tag', 'noindex');
+    const parsed = PrintQuery.safeParse(c.req.query());
+    if (!parsed.success)
+      return c.html(printErrorHtml(parsed.error.issues.map((i) => i.message).join('; ')), 400);
+    const chosen = parsed.data;
+    // The month to start from defaults to this one; Sydney's date is close enough for that.
+    const range = printRange(chosen, today('Australia/Sydney'));
+    try {
+      const result = await service.lookup({ address: chosen.address, ...range });
+      c.header('cache-control', untilMidnight(result.timezone));
+      return c.html(
+        printCalendarHtml(result, chosen, range, options.siteUrl ?? new URL(c.req.url).origin),
+      );
+    } catch (error) {
+      if (error instanceof BinDaysError)
+        return c.html(printErrorHtml(error.message), STATUS[error.code]);
+      throw error;
+    }
   });
 
   /** GET /v1/councils?state=QLD lists supported councils. */
