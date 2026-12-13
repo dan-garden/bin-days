@@ -1,9 +1,12 @@
 import { Autocomplete, Group, Text } from '@mantine/core';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { track } from '../analytics.js';
 import { type ItemMatch, searchItems } from '../api.js';
 import { LID_PAINT } from '../lib.js';
 
 const PAUSE_MS = 150;
+/** A search counts as finding nothing once typing has stopped this long. */
+const REPORT_AFTER_MS = 1500;
 
 /** Each bin as an item's answer names it, with its usual lid colour. */
 const BIN: Record<ItemMatch['bin'], [string, string]> = {
@@ -42,6 +45,20 @@ export function ItemSearch() {
       controller.abort();
     };
   }, [value]);
+
+  // A search that found nothing, once typing has stopped: what to add next. Never anything that
+  // could be an address, phone number or email: nothing with a digit or an @ is sent.
+  const reported = useRef(new Set<string>());
+  useEffect(() => {
+    const term = value.trim().toLowerCase().slice(0, 40);
+    if (term.length < 2 || answered !== value.trim() || items.length) return;
+    if (reported.current.has(term) || /\d|@/.test(term)) return;
+    const timer = setTimeout(() => {
+      reported.current.add(term);
+      track('search', { search_term: term, results: 0 });
+    }, REPORT_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [answered, items, value]);
 
   // The answer page is on this site, wherever the API says it's served from.
   const open = (item: ItemMatch | undefined) => {

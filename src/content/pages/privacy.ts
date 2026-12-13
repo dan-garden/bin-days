@@ -5,7 +5,7 @@ export const privacy: Article = {
   title: 'Privacy',
   description:
     'Bin Days has no ads and no accounts. This page says exactly what happens to the address you type, and what Google Analytics sees.',
-  updated: '2026-12-10',
+  updated: '2026-12-13',
   body: `
 ## The short version
 
@@ -24,7 +24,7 @@ Like most websites, our host keeps short-lived logs of the pages requested, whic
 
 Bin Days uses Google Analytics, through Google Tag Manager, to count visits, see which pages people use and where they come from (for example, a search engine). Google sees the page you're on, your browser and device, roughly where you are, and your internet address, and it sets cookies to tell a returning visitor from a new one.
 
-It never sees the street address you type: when you look one up, it's told only the suburb, postcode and council, so we can see which areas use Bin Days. Lookups themselves don't go through it, and it isn't loaded at all on shared address links, whose link holds an address. You can block it with [Google's opt-out add-on](https://tools.google.com/dlpage/gaoptout) or any tracker blocker, and Bin Days works just the same.
+It never sees the street address you type: when you look one up, it's told only the suburb, postcode and council, so we can see which areas use Bin Days. When a search on the [Which bin?](/which-bin) pages finds nothing, it's told what was searched for (never anything with a number or an @ in it), so we know which items to add. Lookups themselves don't go through it, and it isn't loaded at all on shared address links, whose link holds an address. You can block it with [Google's opt-out add-on](https://tools.google.com/dlpage/gaoptout) or any tracker blocker, and Bin Days works just the same.
 
 ## In your browser
 

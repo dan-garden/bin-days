@@ -38,7 +38,15 @@ export const ITEM_DATA = [
   },
   {
     slug: 'batteries',
-    aliases: ['battery', 'AA batteries', 'button batteries', 'lithium batteries'],
+    aliases: [
+      'battery',
+      'AA batteries',
+      'button batteries',
+      'lithium batteries',
+      'power banks',
+      'e-bike battery',
+      'e-scooter battery',
+    ],
     name: 'Batteries',
     bin: 'none',
     answer:
@@ -182,7 +190,15 @@ export const ITEM_DATA = [
   {
     slug: 'garden-waste',
     organics: 'garden',
-    aliases: ['grass clippings', 'leaves', 'prunings', 'green waste', 'weeds'],
+    aliases: [
+      'grass clippings',
+      'leaves',
+      'prunings',
+      'green waste',
+      'weeds',
+      'branches',
+      'tree prunings',
+    ],
     name: 'Garden waste and grass clippings',
     bin: 'organics',
     answer:
@@ -248,7 +264,19 @@ export const ITEM_DATA = [
   },
   {
     slug: 'e-waste',
-    aliases: ['electronics', 'computers', 'TVs', 'laptops', 'cables'],
+    aliases: [
+      'electronics',
+      'computers',
+      'TVs',
+      'laptops',
+      'cables',
+      'chargers',
+      'headphones',
+      'kettles',
+      'toasters',
+      'microwaves',
+      'small appliances',
+    ],
     name: 'E-waste (TVs, computers and electronics)',
     bin: 'none',
     answer:
@@ -297,7 +325,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'clothes-and-textiles',
-    aliases: ['clothes', 'old clothes', 'textiles', 'fabric'],
+    aliases: ['clothes', 'old clothes', 'textiles', 'fabric', 'towels', 'sheets', 'linen'],
     name: 'Clothes and textiles',
     bin: 'none',
     answer:
@@ -1349,7 +1377,15 @@ export const ITEM_DATA = [
     slug: 'cutlery-and-scrap-metal',
     name: 'Cutlery and scrap metal',
     bin: 'none',
-    aliases: ['cutlery', 'knives and forks', 'scrap metal', 'screws', 'metal offcuts', 'old tools'],
+    aliases: [
+      'cutlery',
+      'knives and forks',
+      'scrap metal',
+      'screws',
+      'metal offcuts',
+      'old tools',
+      'keys',
+    ],
     answer:
       'Metal cutlery and other scrap metal do not go in the recycling bin, which only takes metal packaging like cans and foil. Give usable items away, or take them to a scrap metal drop-off.',
     prepare: ['Put small pieces like screws and bolts in a metal tin before dropping them off'],
@@ -1991,6 +2027,815 @@ export const ITEM_DATA = [
       {
         name: 'Penrith City Council: A–Z of waste and recycling',
         url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+  // Added 2026-12-13: bathroom, health and dangerous.
+  {
+    slug: 'toilet-paper-rolls',
+    name: 'Toilet paper rolls',
+    bin: 'recycling',
+    aliases: ['toilet rolls', 'toilet roll tubes', 'cardboard tubes'],
+    answer:
+      'Empty toilet paper rolls are cardboard, so they go in the recycling bin. You can also put them in a home compost.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/t/toilet-paper-rolls',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Merri-bek City Council A–Z guide',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/',
+      },
+    ],
+  },
+  {
+    slug: 'face-masks',
+    name: 'Face masks',
+    bin: 'general',
+    aliases: ['masks', 'surgical masks', 'P2 masks', 'N95 masks', 'disposable masks'],
+    answer:
+      'Disposable face masks, such as surgical and P2 masks, go in the general waste bin. They are made of mixed materials that recycling plants cannot sort.',
+    varies: 'Unused masks can be given to a friend or donated to charity.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/m/masks',
+      },
+    ],
+  },
+  {
+    slug: 'disposable-gloves',
+    name: 'Disposable gloves',
+    bin: 'general',
+    aliases: ['gloves', 'latex gloves', 'rubber gloves', 'nitrile gloves', 'kitchen gloves'],
+    answer:
+      'Disposable gloves, such as latex and rubber gloves, go in the general waste bin. Never flush them down the toilet.',
+    sources: [
+      {
+        name: 'Glen Eira City Council A–Z guide',
+        url: 'https://www.gleneira.vic.gov.au/services/rubbish-and-recycling/rubbish-or-recyclable-our-a-z-guide/disposable-gloves',
+      },
+      {
+        name: 'Merri-bek City Council A–Z guide',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/',
+      },
+      {
+        name: 'Toowoomba Regional Council: To flush or not to flush',
+        url: 'https://www.trc.qld.gov.au/services-and-facilities/waste-water/to-flush-or-not-to-flush/',
+      },
+    ],
+  },
+  {
+    slug: 'band-aids-and-bandages',
+    name: 'Band-aids and bandages',
+    bin: 'general',
+    aliases: ['band-aids', 'bandaids', 'bandages', 'plasters', 'dressings', 'first aid waste'],
+    answer:
+      'Used band-aids, bandages and dressings from home first aid go in the general waste bin. Never flush them down the toilet.',
+    varies:
+      'Needles and other sharps never go loose in a household bin, and medicines go back to a pharmacy.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/clinical-and-medical-waste',
+      },
+      {
+        name: 'City of Cockburn A–Z guide',
+        url: 'https://www.cockburn.wa.gov.au/Environment-and-Waste/Rubbish-Waste-and-Recycling/Sorting-and-Reducing-Waste/Waste-Disposal-Guides/Two-Bin-System-A-Z-Guide',
+      },
+      {
+        name: 'Toowoomba Regional Council: To flush or not to flush',
+        url: 'https://www.trc.qld.gov.au/services-and-facilities/waste-water/to-flush-or-not-to-flush/',
+      },
+    ],
+  },
+  {
+    slug: 'razors',
+    name: 'Razors and razor blades',
+    bin: 'general',
+    aliases: ['disposable razors', 'razor blades', 'shavers', 'safety razor blades', 'Gillette'],
+    answer:
+      'Disposable razors and razor blades go in the general waste bin, not the recycling. They mix metal and plastic and are too small to sort.',
+    prepare: ['Cover or enclose sharp edges before you bin them, for example with the blade guard'],
+    varies: 'Electric razors and shavers are e-waste, so take them to an e-waste drop-off.',
+    dropOff:
+      'You can also collect used razors and send them for recycling through TerraCycle’s razor recycling program.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/r/razors',
+      },
+      {
+        name: 'Glen Eira City Council A–Z guide',
+        url: 'https://www.gleneira.vic.gov.au/services/rubbish-and-recycling/rubbish-or-recyclable-our-a-z-guide/razor-blades',
+      },
+    ],
+  },
+  {
+    slug: 'contact-lenses',
+    name: 'Contact lenses',
+    bin: 'general',
+    aliases: [
+      'contacts',
+      'contact lens packets',
+      'contact lens blister packs',
+      'daily contacts',
+      'contact lens case',
+    ],
+    answer:
+      'Used contact lenses go in the general waste bin, along with their small foil-and-plastic blister packs. The cardboard box goes in the recycling bin.',
+    varies: 'Unused contact lenses can be donated to Lions Recycle for Sight.',
+    dropOff:
+      'Opticycle collects used contact lens cases for recycling at participating optometrists. Check the Opticycle website for a store near you.',
+    sources: [
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Glen Eira City Council A–Z guide',
+        url: 'https://www.gleneira.vic.gov.au/services/rubbish-and-recycling/rubbish-or-recyclable-our-a-z-guide/contact-lenses',
+      },
+      { name: 'Opticycle', url: 'https://www.opticycle.com.au/' },
+    ],
+  },
+  {
+    slug: 'condoms',
+    name: 'Condoms',
+    bin: 'general',
+    aliases: ['condom', 'used condoms', 'condom wrappers'],
+    answer:
+      'Used condoms go in the general waste bin. Never flush them: only pee, poo and toilet paper should go down the toilet.',
+    sources: [
+      {
+        name: 'City of Cockburn A–Z guide',
+        url: 'https://www.cockburn.wa.gov.au/Environment-and-Waste/Rubbish-Waste-and-Recycling/Sorting-and-Reducing-Waste/Waste-Disposal-Guides/Two-Bin-System-A-Z-Guide',
+      },
+      {
+        name: 'Gippsland Water: What you can and can’t flush',
+        url: 'https://www.gww.com.au/faults-works/helpful-advice/what-you-can-cant-flush',
+      },
+    ],
+  },
+  {
+    slug: 'nail-polish',
+    name: 'Nail polish and remover',
+    bin: 'general',
+    aliases: ['nail polish', 'nail varnish', 'nail polish remover', 'acetone'],
+    answer:
+      'Nail polish bottles go in the general waste bin. They are too small to be sorted for recycling. Give unused polish to a friend.',
+    varies:
+      'Some Victorian councils, such as Glen Eira, ask you to take nail polish and nail polish remover to a free Detox Your Home chemical collection instead of the bin. Detox Your Home accepts nail polish remover.',
+    dropOff:
+      'In Victoria, Detox Your Home events run by Sustainability Victoria and councils accept household chemicals for free. Book ahead.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/n/nail-polish',
+      },
+      {
+        name: 'Merri-bek City Council A–Z guide',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/',
+      },
+      {
+        name: 'Glen Eira City Council A–Z guide',
+        url: 'https://www.gleneira.vic.gov.au/services/rubbish-and-recycling/rubbish-or-recyclable-our-a-z-guide/nail-polish-remover',
+      },
+      {
+        name: 'Mildura Rural City Council: Detox Your Home',
+        url: 'https://mildura.vic.gov.au/Services/Waste-Management/Detox-Your-Home',
+      },
+    ],
+  },
+  {
+    slug: 'thermometers',
+    name: 'Thermometers',
+    bin: 'none',
+    aliases: [
+      'mercury thermometer',
+      'digital thermometer',
+      'glass thermometer',
+      'fever thermometer',
+    ],
+    answer:
+      'Mercury-in-glass thermometers never go in any household bin. Mercury is highly toxic and can contaminate groundwater. Digital thermometers have a battery, so they do not go in household bins either.',
+    prepare: ['Take the button battery out of a digital thermometer if you can, and tape over it'],
+    dropOff:
+      'Take mercury thermometers to a household hazardous waste drop-off, such as the ACT’s Mugga Lane and Mitchell resource management centres (up to 10 items) or South Australia’s free hazardous waste depots. Take digital thermometers to an e-waste or hazardous waste drop-off, and loose button batteries to a B-cycle drop-off point.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/t/thermometers-mercury-in-glass',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/e/electrical-items',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/b/batteries-household',
+      },
+    ],
+  },
+  {
+    slug: 'lighters',
+    name: 'Lighters',
+    bin: 'general',
+    aliases: ['cigarette lighters', 'disposable lighters', 'gas lighter', 'Bic lighter', 'Zippo'],
+    answer:
+      'Empty lighters go in the general waste bin. This includes disposable gas lighters and refillable fluid lighters.',
+    prepare: ['Make sure the lighter is empty before you bin it'],
+    sources: [
+      {
+        name: 'Merri-bek City Council A–Z guide',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/',
+      },
+      {
+        name: 'Redland City Council: Hazardous waste',
+        url: 'https://www.redland.qld.gov.au/Waste-and-recycling/Guidance-on-different-types-of-waste/Hazardous-waste',
+      },
+    ],
+  },
+  {
+    slug: 'fireworks',
+    name: 'Fireworks',
+    bin: 'none',
+    aliases: ['fire crackers', 'firecrackers', 'sparklers', 'Catherine wheels', 'unused fireworks'],
+    answer:
+      'Unused fireworks never go in any household bin. They can explode and hurt waste workers.',
+    dropOff:
+      'In the ACT, take them to the ACT Firearms Registry at Mitchell (02 5126 9076). Elsewhere, call your local police station to ask how to dispose of them.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/f/fire-crackers',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'flares',
+    name: 'Marine and emergency flares',
+    bin: 'none',
+    aliases: [
+      'marine flares',
+      'expired flares',
+      'boat flares',
+      'distress flares',
+      'emergency flares',
+    ],
+    answer:
+      'Flares never go in any household or public bin, and most waste facilities do not accept them. Never set off a flare unless it is a real emergency; in NSW it is an offence.',
+    varies:
+      'In NSW, expired flares are classed as explosives. In Queensland, Maritime Safety Queensland lists flare drop-off locations.',
+    dropOff:
+      'In NSW, take them to a free NSW Maritime collection site during one of its collection rounds (the dates are on its page). In the ACT, take them to the ACT Firearms Registry at Mitchell or hold them for a NSW collection. In Victoria and South Australia, call your local police station first.',
+    sources: [
+      {
+        name: 'NSW Government: Disposing of expired marine flares',
+        url: 'https://www.nsw.gov.au/driving-boating-and-transport/waterways-safety-and-rules/lifejackets-and-safety-equipment/flare-disposal',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/f/flares',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'City of Greater Geelong: Safe disposal of hazardous waste',
+        url: 'https://www.geelongcity.vic.gov.au/services/rubbish-and-recycling/safe-disposal-hazardous-waste',
+      },
+      {
+        name: 'Redland City Council: Hazardous waste',
+        url: 'https://www.redland.qld.gov.au/Waste-and-recycling/Guidance-on-different-types-of-waste/Hazardous-waste',
+      },
+    ],
+  },
+  {
+    slug: 'ammunition',
+    name: 'Ammunition',
+    bin: 'none',
+    aliases: ['bullets', 'ammo', 'shotgun shells', 'explosives'],
+    answer:
+      'Ammunition never goes in any household bin, and waste facilities and chemical collections do not accept it. If you are not sure what an item is, do not handle it; report it to the police.',
+    dropOff:
+      'Take unwanted ammunition to your local police station; call first. In the ACT you can also use the AFP Exhibit Management Centre in Mitchell (02 5126 9074). In Victoria, licensed firearms dealers may also take it.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/e/explosives-and-guns',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'City of Greater Geelong: Safe disposal of hazardous waste',
+        url: 'https://www.geelongcity.vic.gov.au/services/rubbish-and-recycling/safe-disposal-hazardous-waste',
+      },
+    ],
+  },
+  {
+    slug: 'petrol-and-fuel',
+    name: 'Petrol and fuel',
+    bin: 'none',
+    aliases: ['petrol', 'diesel', 'kerosene', 'old fuel', 'lawn mower fuel', 'jerry can'],
+    answer:
+      'Petrol, diesel, kerosene and other fuels never go in any household bin, down the drain or on the ground. Take them to a free household chemical drop-off.',
+    prepare: [
+      'Keep fuel in a metal container or an approved jerry can, never an ice-cream tub or other household container',
+    ],
+    dropOff:
+      'NSW: Household Chemical CleanOut events take motor fuels (up to 20 litres). ACT: Mugga Lane and Mitchell resource management centres take up to 5 litres free. Victoria: Detox Your Home events take fuels. SA: the free household hazardous waste depots take petrol and diesel.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/f/fuels',
+      },
+      {
+        name: 'NSW EPA: Household Chemical CleanOut',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/household-chemical-cleanout',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Mildura Rural City Council: Detox Your Home',
+        url: 'https://mildura.vic.gov.au/Services/Waste-Management/Detox-Your-Home',
+      },
+    ],
+  },
+  {
+    slug: 'antifreeze-and-coolant',
+    name: 'Antifreeze and coolant',
+    bin: 'none',
+    aliases: [
+      'antifreeze',
+      'anti-freeze',
+      'coolant',
+      'radiator coolant',
+      'engine coolant',
+      'brake fluid',
+    ],
+    answer:
+      'Antifreeze, engine coolant and brake fluid are hazardous chemicals. They never go in any household bin. Take them to a free household chemical drop-off.',
+    dropOff:
+      'ACT: Mugga Lane and Mitchell resource management centres (up to 20 litres). Victoria: Detox Your Home events. SA: the free household hazardous waste depots. Elsewhere, ask your council about its household chemical drop-off.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/chemicals',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Glen Eira City Council A–Z guide',
+        url: 'https://www.gleneira.vic.gov.au/services/rubbish-and-recycling/rubbish-or-recyclable-our-a-z-guide/anti-freeze',
+      },
+    ],
+  },
+  // Added 2026-12-13: around the home, bulky and building.
+  // Around the home
+  {
+    slug: 'candles',
+    name: 'Candles',
+    bin: 'general',
+    aliases: ['candle', 'tea lights', 'tealight candles', 'candle wax', 'candle jars'],
+    answer:
+      'Used candles and tea lights go in the general waste bin. Tea lights are too small to be sorted at recycling plants, so they cannot go in the recycling bin.',
+    prepare: [
+      'Donate unused candles',
+      'Scrape leftover wax out of candle jars so you can reuse them',
+    ],
+    varies:
+      'Glass candle jars cannot go in the recycling bin: they are made from heat-resistant glass, which does not recycle with bottles and jars. Inner West Council in Sydney takes clean jars for reuse.',
+    sources: [
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/tea-light-candles` },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Inner West Council: A–Z reuse and recycling',
+        url: 'https://innerwest.nsw.gov.au/live/waste-and-recycling/find-out-more/a-z-what-goes-where',
+      },
+      {
+        name: 'Merri-bek City Council: A to Z guide',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/',
+      },
+    ],
+  },
+  {
+    slug: 'coat-hangers',
+    name: 'Coat hangers',
+    bin: 'general',
+    aliases: ['coat hanger', 'wire hangers', 'plastic hangers', 'clothes hangers'],
+    answer:
+      'Coat hangers never go in the recycling bin, even metal ones. They tangle in the sorting machines. Reuse or donate them, and put broken ones in the general waste bin.',
+    prepare: ['Return wire hangers to your dry cleaner; most take back their own'],
+    dropOff:
+      'Op shops take hangers in good condition. Metal hangers can go to a scrap metal recycler, and the ACT takes them free at its resource management centres.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/coat-hangers',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/coat-hangers` },
+    ],
+  },
+  {
+    slug: 'umbrellas',
+    name: 'Umbrellas',
+    bin: 'general',
+    aliases: ['umbrella', 'broken umbrella', 'brolly'],
+    answer:
+      'Broken umbrellas go in the general waste bin, not the recycling bin. Give umbrellas that still work to an op shop.',
+    varies:
+      'Some councils, such as Georges River in Sydney, also take them in a bulky waste collection.',
+    sources: [
+      {
+        name: 'Georges River Council: A–Z recycling guide',
+        url: 'https://www.georgesriver.nsw.gov.au/Services/Waste/A-Z-Recycling-Guide',
+      },
+      {
+        name: 'Merri-bek City Council: A to Z guide',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/',
+      },
+    ],
+  },
+  {
+    slug: 'jewellery',
+    name: 'Jewellery',
+    bin: 'general',
+    aliases: ['jewelry', 'costume jewellery', 'necklaces', 'earrings', 'rings', 'bracelets'],
+    answer:
+      'Jewellery does not go in the recycling bin. Donate wearable pieces to an op shop, and put broken costume jewellery in the general waste bin.',
+    sources: [
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/jewellery` },
+      { name: 'Glen Eira City Council: Accessories', url: `${GE_AZ}/accessories` },
+    ],
+  },
+  {
+    slug: 'watches',
+    name: 'Watches',
+    bin: 'none',
+    aliases: ['watch', 'smart watch', 'smartwatch', 'fitness tracker', 'wristwatch'],
+    answer:
+      'Watches do not go in any household bin. They have batteries inside that can start fires in garbage trucks. Donate or sell working watches, and take broken ones to an e-waste drop-off.',
+    dropOff:
+      'Council e-waste drop-offs and resource recovery centres take watches. Smart watches and fitness trackers have built-in batteries, so they always go to e-waste.',
+    sources: [
+      {
+        name: 'Maroondah City Council: Watches',
+        url: 'https://www.maroondah.vic.gov.au/Residents-property/Waste-rubbish/A-to-Z-of-waste-disposal-guide/Watches',
+      },
+      {
+        name: 'Brimbank City Council: A to Z waste guide',
+        url: 'https://www.brimbank.vic.gov.au/living-here/our-environment/reduce-waste/az-recycling-guide',
+      },
+      {
+        name: 'Northern Beaches Council: A to Z guide',
+        url: 'https://www.northernbeaches.nsw.gov.au/services/rubbish-and-recycling/a-to-z-guide-to-recycling-reuse-and-disposal',
+      },
+    ],
+  },
+  {
+    slug: 'photos',
+    name: 'Photos and photo paper',
+    bin: 'general',
+    aliases: ['photographs', 'old photos', 'photo paper', 'negatives', 'slides'],
+    answer:
+      'Photos, photo paper and negatives go in the general waste bin. The chemical coatings on them mean they cannot be recycled with paper.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/p/photos-and-negatives',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/photographs` },
+    ],
+  },
+  {
+    slug: 'cds-dvds-and-tapes',
+    name: 'CDs, DVDs and video tapes',
+    bin: 'general',
+    aliases: ['CDs', 'DVDs', 'VHS tapes', 'video tapes', 'cassette tapes', 'Blu-ray'],
+    answer:
+      'CDs, DVDs, video and cassette tapes and their cases never go in the recycling bin. Donate ones that still play. If you cannot find a drop-off, put them in the general waste bin.',
+    varies:
+      'Some councils collect discs and tapes for recycling at libraries or recycling stations, such as Penrith, Glen Eira and Merri-bek.',
+    dropOff:
+      'Op shops take discs and tapes that still play. Officeworks takes CDs, DVDs and their cases in its in-store recycling program (conditions apply).',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/cds,-dvds,-records',
+      },
+      {
+        name: 'Planet Ark RecyclingNearYou: Tapes',
+        url: 'https://recyclingnearyou.com.au/material/home/tapes',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/dvds` },
+    ],
+  },
+  {
+    slug: 'shoes-and-handbags',
+    name: 'Shoes and handbags',
+    bin: 'general',
+    aliases: ['shoes', 'handbags', 'runners', 'sneakers', 'belts'],
+    answer:
+      'Shoes and handbags never go in the recycling bin. Donate or sell ones in good condition. Put worn-out ones in the general waste bin.',
+    dropOff:
+      'Op shops take shoes and bags in good condition. Some shoe shops collect worn-out sports shoes for recycling through the TreadLightly program.',
+    sources: [
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/shoes` },
+      { name: 'Glen Eira City Council: Handbags', url: `${GE_AZ}/handbags` },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+  {
+    slug: 'doonas-pillows-and-blankets',
+    name: 'Doonas, pillows and blankets',
+    bin: 'general',
+    aliases: ['doona', 'quilt', 'duvet', 'pillows', 'blankets', 'cushions'],
+    answer:
+      'Doonas, pillows and blankets do not go in the recycling bin. Donate clean ones in good condition, and put worn-out ones in the general waste bin.',
+    varies:
+      'Pillows filled with natural fibres, such as wool, cotton or feathers, can go in a home compost once you remove synthetic covers and tags. Sheridan’s recycling program takes doona covers and pillowcases, but not doonas or pillows with filling.',
+    dropOff:
+      'Animal shelters and vets often take old blankets and towels. Some councils take bedding in a bulky waste collection.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/p/pillows',
+      },
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/doonas` },
+      { name: 'Glen Eira City Council: Blankets', url: `${GE_AZ}/blankets` },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'balloons',
+    name: 'Balloons',
+    bin: 'general',
+    aliases: ['balloon', 'foil balloons', 'helium balloons', 'latex balloons', 'helium tank'],
+    answer:
+      'Balloons, including foil ones, go in the general waste bin. Never let them go outdoors: they harm wildlife.',
+    varies:
+      'Helium tanks for party balloons never go in any household bin, even if they show a recycling symbol. They are a safety risk at waste facilities, so take them to a council drop-off.',
+    sources: [
+      {
+        name: 'Brimbank City Council: A to Z waste guide',
+        url: 'https://www.brimbank.vic.gov.au/living-here/our-environment/reduce-waste/az-recycling-guide',
+      },
+      {
+        name: 'City of Whittlesea: Balloons',
+        url: 'https://www.whittlesea.vic.gov.au/Environment/Recycling/A-Z-guide-to-waste-and-recycling/Balloons',
+      },
+      {
+        name: 'ACT Recyclopaedia: Helium gas bottles',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/h/helium-balloon-gas-bottles',
+      },
+    ],
+  },
+  {
+    slug: 'chopsticks-and-bamboo',
+    name: 'Chopsticks and bamboo items',
+    bin: 'general',
+    aliases: [
+      'chopsticks',
+      'bamboo cutlery',
+      'wooden cutlery',
+      'skewers',
+      'toothpicks',
+      'bamboo plates',
+    ],
+    answer:
+      'Wooden and bamboo chopsticks, cutlery and plates go in the general waste bin in most areas. They cannot go in the recycling bin.',
+    varies:
+      'Rules for green bins differ. South Australia accepts wooden and bamboo cutlery in the green organics bin. The ACT does not accept them in its green or FOGO bins. Uncoated wooden items can go in a home compost.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/b/bamboo',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Brimbank City Council: A to Z waste guide',
+        url: 'https://www.brimbank.vic.gov.au/living-here/our-environment/reduce-waste/az-recycling-guide',
+      },
+    ],
+  },
+  {
+    slug: 'sticky-notes',
+    name: 'Sticky notes',
+    bin: 'general',
+    aliases: ['Post-it notes', 'post-its', 'sticky labels'],
+    answer:
+      'Sticky notes are too small and sticky to be recycled with paper in most areas. Put them in the general waste bin.',
+    varies:
+      'In South Australia, sticky notes and other small pieces of paper go in the green organics bin. Other councils, such as Kingston in Melbourne, ask for them in the general waste bin. Check your council’s rule.',
+    sources: [
+      {
+        name: 'Green Industries SA: Shredded paper and sticky notes',
+        url: 'https://www.whichbin.sa.gov.au/tips/green-bin-shredded-paper-sticky-notes',
+      },
+      {
+        name: 'City of Kingston: Paper',
+        url: 'https://www.kingston.vic.gov.au/services/rubbish-and-recycling/a-to-z-of-waste-disposal/paper',
+      },
+    ],
+  },
+  {
+    slug: 'glue',
+    name: 'Glue',
+    bin: 'general',
+    aliases: ['glue tubes', 'glue sticks', 'PVA glue', 'superglue', 'craft glue'],
+    answer:
+      'Dry glue and empty glue tubes go in the general waste bin. Let leftover liquid glue harden before you throw it out.',
+    prepare: [
+      'Take the lid off and leave the glue somewhere dry until it hardens',
+      'Spread small amounts on other rubbish so it dries faster',
+    ],
+    varies:
+      'In Victoria, Brimbank sends liquid glues to the Detox Your Home chemical drop-off. Some Officeworks stores take used glue sticks in their school stationery recycling.',
+    sources: [
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/glue` },
+      {
+        name: 'Brimbank City Council: A to Z waste guide',
+        url: 'https://www.brimbank.vic.gov.au/living-here/our-environment/reduce-waste/az-recycling-guide',
+      },
+      {
+        name: 'Northern Beaches Council: A to Z guide',
+        url: 'https://www.northernbeaches.nsw.gov.au/services/rubbish-and-recycling/a-to-z-guide-to-recycling-reuse-and-disposal',
+      },
+    ],
+  },
+  {
+    slug: 'sandpaper',
+    name: 'Sandpaper',
+    bin: 'general',
+    aliases: ['sand paper', 'glasspaper', 'sanding discs', 'emery paper'],
+    answer: 'Used sandpaper goes in the general waste bin. It cannot go in the paper recycling.',
+    sources: [
+      {
+        name: 'Merri-bek City Council: A to Z guide',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/',
+      },
+    ],
+  },
+
+  // Bulky and building
+  {
+    slug: 'bricks-and-concrete',
+    name: 'Bricks and concrete',
+    bin: 'none',
+    aliases: ['bricks', 'concrete', 'pavers', 'rubble', 'cement'],
+    answer:
+      'Bricks, pavers and concrete do not go in any household bin or bulky waste collection. Reuse or sell good bricks, and take the rest to a building materials recycler or drop-off centre (fees usually apply).',
+    dropOff:
+      'Construction recyclers crush bricks and concrete for road base and new building products, and many offer skip bins. Some council transfer stations take them for a fee.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia: Bricks and pavers',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/b/bricks-and-pavers',
+      },
+      {
+        name: 'ACT Recyclopaedia: Concrete',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/concrete',
+      },
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/demolition',
+      },
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/concrete` },
+    ],
+  },
+  {
+    slug: 'tiles',
+    name: 'Tiles',
+    bin: 'none',
+    aliases: ['tile', 'floor tiles', 'bathroom tiles', 'broken tiles', 'ceramic tiles'],
+    answer:
+      'Tiles do not go in the recycling bin, and most councils do not allow them in any household bin. Give away spare tiles, and take the rest to a building materials recycler.',
+    varies:
+      'Some councils, such as Merri-bek in Melbourne, allow a few broken tiles in the general waste bin. Penrith and Inner West councils in Sydney do not.',
+    dropOff:
+      'Building materials recyclers and some landfill sites and transfer stations take tiles, usually for a fee.',
+    sources: [
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+      {
+        name: 'Inner West Council: A–Z reuse and recycling',
+        url: 'https://innerwest.nsw.gov.au/live/waste-and-recycling/find-out-more/a-z-what-goes-where',
+      },
+      {
+        name: 'Merri-bek City Council: Building waste',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/building-waste/',
+      },
+    ],
+  },
+  {
+    slug: 'plasterboard',
+    name: 'Plasterboard',
+    bin: 'none',
+    aliases: ['Gyprock', 'drywall', 'gyprock offcuts', 'plaster sheets'],
+    answer:
+      'Plasterboard does not go in any household bin. Clean offcuts can be recycled into new plasterboard, so take it to a building materials recycler or waste facility.',
+    prepare: [
+      'Keep it clean and dry, and separate from other rubbish',
+      'If you are not sure whether there is asbestos, have a licensed professional check before you start',
+    ],
+    dropOff:
+      'Gyprock’s recycling service takes new, clean Gyprock plasterboard, and other recyclers collect clean plasterboard. Fees usually apply.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/demolition',
+      },
+      {
+        name: 'Merri-bek City Council: Building waste',
+        url: 'https://www.merri-bek.vic.gov.au/living-in-merri-bek/waste-and-recycling/recycling-a-to-z-guide/building-waste/',
+      },
+      {
+        name: 'Inner West Council: A–Z reuse and recycling',
+        url: 'https://innerwest.nsw.gov.au/live/waste-and-recycling/find-out-more/a-z-what-goes-where',
+      },
+    ],
+  },
+  {
+    slug: 'carpet-and-rugs',
+    name: 'Carpet and rugs',
+    bin: 'none',
+    aliases: ['carpet', 'rugs', 'underlay', 'carpet offcuts', 'mats'],
+    answer:
+      'Carpet and rugs do not go in the recycling bin. Small pieces can go in the general waste bin if the lid still closes. Book a bulky waste collection for larger pieces.',
+    prepare: ['Roll carpet and tie it in bundles for collection'],
+    varies:
+      'Size limits differ by council. The ACT takes pieces up to 2 metres long in bulky waste collections; Glen Eira takes pieces up to 1 metre by 1 metre in hard rubbish.',
+    dropOff:
+      'Ask your carpet installer to take the old carpet. Clean rugs and carpet in good condition can be donated, and council drop-off centres take the rest (fees usually apply).',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/carpet-and-underlay',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/carpet` },
+    ],
+  },
+  {
+    slug: 'bikes',
+    name: 'Bikes',
+    bin: 'none',
+    aliases: ['bike', 'bicycle', 'bicycles', 'bike parts'],
+    answer:
+      'Bikes do not go in any household bin. Fix, sell or donate bikes that can still be ridden, and recycle the rest as scrap metal.',
+    prepare: [
+      'Take the battery out of e-bikes and e-scooters and drop it at a battery or hazardous waste drop-off',
+    ],
+    dropOff:
+      'Bike charities and recyclers take old bikes. Councils take them at drop-off centres as scrap metal, and many collect them in bulky waste collections.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/b/bicycles',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+      { name: 'Glen Eira City Council A–Z guide', url: `${GE_AZ}/bicycles` },
+    ],
+  },
+  {
+    slug: 'prams-and-car-seats',
+    name: 'Prams and car seats',
+    bin: 'none',
+    aliases: ['pram', 'stroller', 'car seat', 'baby capsule', 'booster seat', 'baby gear'],
+    answer:
+      'Prams and child car seats do not go in household bins. Donate or sell ones that are safe to use. Book a bulky waste collection or take them to a drop-off for the rest.',
+    prepare: ['Make unsafe car seats unusable before you throw them out, so no one else uses them'],
+    varies:
+      'Do not reuse a car seat that is more than 10 years old, has been in a serious crash, or has cracks or frayed straps. In Victoria, Baby Bunting is trialling car seat recycling at 11 stores until April 2027: it is free when you buy a new seat, or $15 a seat otherwise.',
+    dropOff:
+      'Baby charities take prams and car seats in good condition. Many councils collect them in bulky waste collections.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/childrens-car-seats',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+      {
+        name: 'Georges River Council: A–Z recycling guide',
+        url: 'https://www.georgesriver.nsw.gov.au/Services/Waste/A-Z-Recycling-Guide',
+      },
+      {
+        name: 'Baby Bunting: Car seat recycling',
+        url: 'https://www.babybunting.com.au/services/car-seat-recycling',
       },
     ],
   },
