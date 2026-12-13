@@ -874,11 +874,10 @@ body::before {
 /* The answer on a "which bin?" page (src/content/items.ts): a bin's lid colour, then where it goes. */
 .prose .bin-answer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  margin-bottom: 1.25rem;
-  padding: 1rem 1.25rem;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-bottom: 2rem;
+  padding: 1.1rem 1.25rem;
   border: 1px solid var(--card-border);
   border-top: 8px solid var(--lid);
   border-radius: 0.9rem;
@@ -886,12 +885,63 @@ body::before {
   box-shadow: var(--card-shadow);
 }
 
-.bin-answer strong {
-  font-size: 1.4rem;
+.bin-answer-icons {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
 }
 
-.bin-answer span {
+.bin-answer-icon {
+  display: block;
+  width: 4rem;
+  height: auto;
+}
+
+.prose .bin-answer-bin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.6rem;
+  margin: 0 0 0.35rem;
+}
+
+.bin-answer-bin strong {
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.bin-answer-bin span {
   color: var(--mantine-color-dimmed);
+}
+
+.prose .bin-answer-text {
+  margin: 0;
+}
+
+/* On a phone the bin sits above the words, so the answer has the card's full width. */
+@media (max-width: 30em) {
+  .prose .bin-answer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* A "which bin?" list's headings, each with its bin, inline so the heading's underline stays below. */
+.bin-heading .bin-answer-icon {
+  display: inline-block;
+  width: 2.25rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.prose .also-called {
+  font-size: 0.875rem;
+  color: var(--mantine-color-dimmed);
+}
+
+/* A page that opens with its answer: the heading sits close above it. */
+.hero-answer {
+  padding-bottom: 0.75rem;
 }
 
 /* Drawings in the kids' guides (src/content/illustrations.ts), framed like a picture book page. */
@@ -1601,4 +1651,41 @@ button.week-tile:focus-visible {
     transform: translate(-50%, 0);
     transition: opacity 0.2s;
   }
+}
+
+/* "Which bin does it go in?" search, above the item pages. */
+/* Spaced like one of the page's own sections: a heading's gap above and below. (The prose either
+   side drops its outer margins, so the search sets both.) */
+.item-search {
+  margin-block: 2.25rem;
+}
+
+/* Where the search opens the page, the empty part before it takes no room. */
+.article > .prose:empty {
+  display: none;
+}
+
+.article > .prose:empty + .item-search {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+.item-search-lid {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+
+.place-which-bin {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.9rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place-which-bin .item-search-lid {
+  margin-top: 0.3rem;
 }

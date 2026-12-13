@@ -37,6 +37,11 @@ export interface Article {
   parents?: Array<{ name: string; path: string }>;
   /** Paths of other written pages to suggest at the end, under "Related". */
   related?: string[];
+  /**
+   * The top of the page: `plain` leaves out the row of bins, which would suggest an answer;
+   * `answer` also leaves out the line under the heading, for a page that opens with its answer.
+   */
+  hero?: 'plain' | 'answer';
   /** Structured data the page adds, given the site's origin. */
   schema?: (origin: string) => object[];
 }

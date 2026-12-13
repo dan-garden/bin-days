@@ -273,6 +273,7 @@ describe('HTTP API', () => {
     expect(tools.map((tool: { name: string }) => tool.name)).toEqual([
       'get_bin_days',
       'list_councils',
+      'which_bin',
       'get_bin_statistics',
     ]);
     expect(tools[0].inputSchema.required).toEqual(['address']);
@@ -286,6 +287,8 @@ describe('HTTP API', () => {
     // Bad input comes back as a tool error the model can read, not a protocol failure.
     const bad = await rpc('tools/call', { name: 'get_bin_days', arguments: { address: '' } });
     expect(bad.body.result.isError).toBe(true);
+    const bin = await rpc('tools/call', { name: 'which_bin', arguments: { q: 'styrofoam' } });
+    expect(bin.body.result.structuredContent.items[0].slug).toBe('polystyrene');
     expect((await rpc('nope')).body.error.code).toBe(-32601);
     expect((await app.request('/mcp')).status).toBe(405);
   });
@@ -524,5 +527,22 @@ describe('public holidays in a lookup', () => {
     const app = createApp(makeService().service);
     const ics = await (await app.request('/v1/calendar.ics?address=1%20Test%20St')).text();
     expect(ics).toContain('(Christmas Day: may move)');
+  });
+});
+
+describe('GET /v1/items', () => {
+  it("finds items by what people type, with the council's own bin when asked", async () => {
+    const app = createApp(makeService().service);
+    const res = await app.request('/v1/items?q=pizza%20box&council=qld/test');
+    expect(res.status).toBe(200);
+    const { items } = (await res.json()) as { items: Array<Record<string, unknown>> };
+    expect(items[0]).toMatchObject({ slug: 'pizza-boxes', bin: 'recycling' });
+    expect(String(items[0]?.url)).toMatch(/\/which-bin\/pizza-boxes$/);
+    expect(items[0]?.council).toHaveProperty('bin');
+  });
+
+  it('turns away a council it does not know', async () => {
+    const app = createApp(makeService().service);
+    expect((await app.request('/v1/items?q=foil&council=nsw/nowhere')).status).toBe(400);
   });
 });

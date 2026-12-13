@@ -3,6 +3,7 @@ import { ARTICLES, GUIDES, GUIDES_PATH } from '../content/articles.js';
 import { coverPath } from '../content/covers.js';
 import { type Faq, placeFaq } from '../content/faq.js';
 import { KIDS_GUIDES } from '../content/guides/kids/index.js';
+import { placeItems } from '../content/item-search.js';
 import { markdownToHtml, plainText } from '../content/markdown.js';
 import type { AustralianState } from '../core/types.js';
 import { AUSTRALIAN_STATES } from '../core/types.js';
@@ -63,12 +64,16 @@ export interface PageData {
   suburbs?: string[];
   /** The bins the council collects, on its pages and its suburbs'. */
   bins?: CouncilBin[];
+  /** Common items and which of the council's bins each goes in, on its pages and its suburbs'. */
+  whichBin?: ReturnType<typeof placeItems>;
   /** What's particular to the place about rubbish and recycling (src/places). */
   local?: LocalFacts;
   /** Common questions, with answers as HTML. */
   faq?: Faq[];
   /** A written page's text as HTML, and when it was last checked (`YYYY-MM-DD`). */
   article?: { html: string; updated: string };
+  /** How the top of a written page looks (`Article['hero']`). */
+  hero?: 'plain' | 'answer';
   /** Every supported council, on the pages that list them, so the UI needn't fetch them. */
   councils?: CouncilLink[];
   /** How many councils are supported. The UI asks for the coverage map by this number, so a
@@ -238,7 +243,7 @@ function placeData(council: CouncilInfo, local: LocalFacts, suburb?: Suburb): Pa
       ...(platform ? { platform } : {}),
     },
     ...(suburb ? { suburb } : {}),
-    ...(bins.length ? { bins } : {}),
+    ...(bins.length ? { bins, whichBin: placeItems(bins) } : {}),
     faq: [...placeFaq({ council, suburb }), ...localFaq(local, STATE_NAMES[council.state])].map(
       ({ question, answer }) => ({
         question,
@@ -290,9 +295,21 @@ function placeBody(data: PageData, where: string): string[] {
     ...(data.bins?.length
       ? [`<h2>Bins collected in ${escapeHtml(where)}</h2>`, binsHtml(data.bins)]
       : []),
+    ...(data.whichBin?.length
+      ? [`<h2>Which bin? In ${escapeHtml(where)}</h2>`, whichBinHtml(data.whichBin)]
+      : []),
     ...(data.faq?.length ? ['<h2>Common questions</h2>', faqHtml(data.faq)] : []),
   ];
 }
+
+/** Each item, the council's bin for it (or none) and why, linking to the item's page. */
+const whichBinHtml = (items: NonNullable<PageData['whichBin']>) =>
+  `<ul>${items
+    .map(
+      (item) =>
+        `<li>${link(item.path, item.name)}: ${escapeHtml(item.bin ? item.bin.name : 'not in a kerbside bin')}${item.note ? ` (${escapeHtml(item.note)})` : ''}</li>`,
+    )
+    .join('')}</ul><p>${link('/which-bin', 'More items: which bin does it go in?')}</p>`;
 
 export function councilPage(council: CouncilInfo, nearby: CouncilLink[]): Page {
   const place = shortCouncilName(council.name);
@@ -426,8 +443,9 @@ export function articlePage(article: Article): Page {
       { name: article.title, path: article.path },
     ],
     data: {
-      heading: { title: article.title, lede: article.description },
+      heading: { title: article.title, lede: article.hero === 'answer' ? '' : article.description },
       article: { html: html + more, updated: article.updated },
+      ...(article.hero ? { hero: article.hero } : {}),
     },
     body: [html + more],
     image: { path: coverPath(article), alt: article.title },

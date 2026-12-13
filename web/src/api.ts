@@ -73,3 +73,18 @@ export function pageData(): PageData {
     return {};
   }
 }
+
+/** A household item and the bin it goes in, as `/v1/items` gives it. */
+export interface ItemMatch {
+  slug: string;
+  name: string;
+  bin: 'recycling' | 'general' | 'organics' | 'glass' | 'none';
+  answer: string;
+  url: string;
+}
+
+/** Household items matching what's been typed, best first. */
+export const searchItems = (q: string, signal?: AbortSignal) =>
+  get<{ items: ItemMatch[] }>(`/v1/items?${new URLSearchParams({ q, limit: '8' })}`, signal).then(
+    (body) => body.items,
+  );
