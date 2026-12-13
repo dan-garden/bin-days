@@ -71,7 +71,9 @@ describe('website pages', () => {
     expect(body).toContain('<h1 class="hero-title">Brisbane bin day</h1>');
     expect(body).toContain('href="https://example.org/bins?a=1&amp;b=2"'); // escaped
     const data = /<script id="page-data"[^>]*>(.*?)<\/script>/.exec(body)?.[1];
-    const { suburbs, bins, faq, local, ...rest } = JSON.parse(data ?? '');
+    const { suburbs, bins, faq, local, whichBin, ...rest } = JSON.parse(data ?? '');
+    // Brisbane's green bin is for garden waste only, so food scraps go in general waste.
+    expect(whichBin[0]).toMatchObject({ name: 'Food scraps', bin: { colour: '#e03131' } });
     expect(suburbs).toContain('Fortitude Valley');
     // What's particular to Brisbane: how its bins compare, its homes, and its tips and refund points.
     expect(local.where).toBe('Brisbane');

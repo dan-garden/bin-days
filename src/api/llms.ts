@@ -41,6 +41,7 @@ The full text of the answers below, with each council's bins, is in [llms-full.t
 - [Calendar feed for an address](${origin}/v1/calendar.ics?address=833%20Southport%20Nerang%20Road%2C%20Nerang%20QLD): \`GET /v1/calendar.ics?address=<street address>\`. The next year of collection days as an iCalendar feed that calendar apps can subscribe to. Optional \`reminder=18\` adds a reminder at that hour the evening before.
 - [Supported councils](${origin}/v1/councils): \`GET /v1/councils\`, optionally \`?state=QLD\`.
 - [Map of supported areas](${origin}/v1/coverage): GeoJSON, one feature per council.
+- [Which bin does it go in?](${origin}/v1/items?q=pizza%20box): \`GET /v1/items?q=<item>\`, optionally with \`council=<id>\` for which of that council's usual bins it goes in. Each item has its usual Australian bin, how councils differ, where to take it if not a bin, and a link to its page with sources.
 - [Bin collection statistics](${origin}/v1/stats): how often the councils collect each bin, their lid colours and which take food scraps, overall and by state.
 - [OpenAPI specification](${origin}/openapi.json) and [interactive documentation](${origin}/docs).
 
@@ -48,7 +49,7 @@ Errors are JSON, \`{"error": {"code", "message"}}\`. \`ADDRESS_NOT_FOUND\` may i
 
 ## MCP server
 
-AI assistants that support the Model Context Protocol can connect to \`${origin}/mcp\` (Streamable HTTP, no sign-in) for three read-only tools: \`get_bin_days\` (bin days for an address), \`list_councils\` and \`get_bin_statistics\`. In a client's MCP settings:
+AI assistants that support the Model Context Protocol can connect to \`${origin}/mcp\` (Streamable HTTP, no sign-in) for four read-only tools: \`get_bin_days\` (bin days for an address), \`which_bin\` (which bin an item goes in), \`list_councils\` and \`get_bin_statistics\`. In a client's MCP settings:
 
 \`\`\`json
 { "mcpServers": { "bin-days": { "url": "${origin}/mcp" } } }

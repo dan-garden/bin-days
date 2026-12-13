@@ -1,9 +1,11 @@
 import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { itemResult, searchItems } from '../content/item-search.js';
 import { normaliseState } from '../core/address.js';
 import { secondsUntilMidnight, today } from '../core/date.js';
 import { BinDaysError, type BinDaysErrorCode } from '../core/errors.js';
+import { binsOf } from '../councils/bins.js';
 import { binStats } from '../councils/stats.js';
 import type { BinDaysService } from '../service.js';
 import { toCalendar } from './calendar.js';
@@ -14,6 +16,7 @@ import {
   CalendarQuery,
   CollectionsQuery,
   DOCS_HTML,
+  ItemsQuery,
   openApiDocument,
 } from './openapi.js';
 import { PrintQuery, printCalendarHtml, printErrorHtml, printRange } from './print.js';
@@ -176,6 +179,19 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
     }
   });
 
+  /** GET /v1/items?q=pizza+box&council=qld/gold-coast: which bin household items go in. */
+  app.get('/v1/items', (c) => {
+    const parsed = ItemsQuery.safeParse(c.req.query());
+    if (!parsed.success) throw badQuery(parsed.error);
+    const { q = '', council, limit } = parsed.data;
+    if (council && !service.registry.get(council))
+      throw new BinDaysError('INVALID_INPUT', `No supported council "${council}"`);
+    const origin = options.siteUrl ?? new URL(c.req.url).origin;
+    const bins = council ? binsOf(council) : undefined;
+    c.header('cache-control', 'public, max-age=3600, s-maxage=86400');
+    return c.json({ items: searchItems(q, limit).map((item) => itemResult(item, origin, bins)) });
+  });
+
   /** GET /v1/councils?state=QLD lists supported councils. */
   app.get('/v1/councils', (c) => {
     const state = normaliseState(c.req.query('state'));
@@ -188,7 +204,7 @@ export function createApp(service: BinDaysService, options: AppOptions = {}): Ho
     return c.json(binStats(service.registry.list()));
   });
 
-  addMcpRoutes(app, service);
+  addMcpRoutes(app, service, options.siteUrl);
 
   /** GET /v1/coverage is a GeoJSON map of the areas the supported councils cover. */
   app.get('/v1/coverage', async (c) => {

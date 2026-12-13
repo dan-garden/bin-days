@@ -152,6 +152,50 @@ export const CollectionsResponse = z.strictObject({
 
 export const CouncilsResponse = z.strictObject({ councils: z.array(Council) });
 
+const itemBin = z.enum(['recycling', 'general', 'organics', 'glass', 'none']).meta({
+  description:
+    'The usual Australian bin: `none` means not in any household bin (take it to a drop-off).',
+});
+
+export const ItemsQuery = z.object({
+  q: z
+    .string()
+    .max(80)
+    .optional()
+    .meta({
+      description: 'What to look for. Leave it out for every item.',
+      examples: ['pizza box'],
+    }),
+  council: CollectionsQuery.shape.council.meta({
+    description: "A council id, to say which of that council's usual bins each item goes in.",
+    examples: ['qld/gold-coast'],
+  }),
+  limit: z.coerce.number().int().min(1).max(200).default(10),
+});
+
+export const ItemsResponse = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      slug: z.string(),
+      name: z.string(),
+      bin: itemBin,
+      answer: z.string(),
+      varies: z.string().optional().meta({ description: 'How councils or states differ.' }),
+      dropOff: z.string().optional().meta({ description: 'Where to take it instead.' }),
+      url: z.string().meta({ description: 'The item page, with its sources.' }),
+      council: z
+        .strictObject({
+          bin: z
+            .strictObject({ name: z.string(), colour: z.string() })
+            .nullable()
+            .meta({ description: "The council's own bin and its lid colour, or null for none." }),
+          note: z.string().optional(),
+        })
+        .optional(),
+    }),
+  ),
+});
+
 const counts = z.record(z.string(), z.number().int());
 const binCount = z.strictObject({
   councils: z.number().int().meta({ description: 'Councils that collect this bin.' }),
@@ -282,6 +326,18 @@ export function openApiDocument() {
             404: json('Could not locate the address.', ErrorResponse),
             422: json("The address is valid but its council isn't supported yet.", ErrorResponse),
             502: json('The council site is down or has changed.', ErrorResponse),
+          },
+        },
+      },
+      '/v1/items': {
+        get: {
+          summary: 'Which bin does it go in?',
+          description:
+            'Household items and the bin each goes in, searched by what people type ("pizza box", "styrofoam"). With `council`, also which of that council\'s usual bins it goes in. The same answers as https://bindays.au/which-bin, each page with its sources.',
+          parameters: parameters(ItemsQuery),
+          responses: {
+            200: json('Matching items, best first.', ItemsResponse),
+            400: json('Bad params, or a council that is not supported.', ErrorResponse),
           },
         },
       },

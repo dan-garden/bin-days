@@ -1,7 +1,8 @@
 import type { Article } from './articles.js';
-import { binRow } from './illustrations.js';
+import { binSvg, type Lid } from './illustrations.js';
 import { ITEM_DATA } from './items.data.js';
 import { escapeHtml, markdownToHtml } from './markdown.js';
+import { ITEM_SEARCH_SLOT } from './slots.js';
 
 /**
  * "Which bin does it go in?" pages, one per household item, each with its sources. The answers are
@@ -20,6 +21,12 @@ export interface Item {
   slug: string;
   name: string;
   bin: ItemBin;
+  /** What else people call it, or type looking for it: "styrofoam", "tin foil". Shown on its page. */
+  aliases?: readonly string[];
+  /** Food or garden organics: where it goes depends on whether the council's green bin takes food. */
+  organics?: 'food' | 'garden';
+  /** Goes in a glass-only bin where the council has one. */
+  glass?: boolean;
   answer: string;
   prepare?: readonly string[];
   varies?: string;
@@ -67,10 +74,38 @@ const recyclableAnswer = (item: Item) =>
         ? `Not in any household bin: ${item.answer}`
         : `Not in the yellow recycling bin: ${item.answer}`;
 
+/** The bin drawn for each answer: its usual lid, or a crossed-out bin for "not in any bin". */
+const ICON_LID: Record<ItemBin, Lid> = {
+  recycling: 'yellow',
+  general: 'red',
+  organics: 'lime',
+  glass: 'purple',
+  none: 'black',
+};
+
+const binIcon = (bin: ItemBin) =>
+  `<svg class="bin-answer-icon" viewBox="0 0 64 72" width="64" height="72" aria-hidden="true">${binSvg(ICON_LID[bin])}${
+    bin === 'none'
+      ? '<path d="M8 66L56 10" stroke="#e03131" stroke-width="6" stroke-linecap="round"/>'
+      : ''
+  }</svg>`;
+
+/** The answer, first thing on the page: the bin itself (or bins), its name and lid, and why. */
 const card = (item: Item) => {
   const bin = BINS[item.bin];
-  return `<p class="bin-answer" style="--lid:${bin.colour}"><strong>${escapeHtml(bin.name)}</strong> <span>${escapeHtml(bin.lid)}</span></p>`;
+  const glass = item.glass && item.bin !== 'glass';
+  return `<div class="bin-answer" style="--lid:${bin.colour}"><div class="bin-answer-icons">${binIcon(item.bin)}${glass ? binIcon('glass') : ''}</div><div class="bin-answer-body"><p class="bin-answer-bin"><strong>${escapeHtml(bin.name)}</strong> <span>${escapeHtml(glass ? `${bin.lid}, or the purple-lid glass bin if your council has one` : bin.lid)}</span></p><p class="bin-answer-text">${escapeHtml(item.answer)}</p></div></div>`;
 };
+
+/** Other words people search for it by: "Also searched for: styrofoam or foam boxes." */
+const alsoCalled = (item: Item) =>
+  item.aliases?.length
+    ? `<p class="also-called">Also searched for: ${escapeHtml(
+        item.aliases.length > 1
+          ? `${item.aliases.slice(0, -1).join(', ')} or ${item.aliases.at(-1)}`
+          : item.aliases[0]!,
+      )}.</p>`
+    : '';
 
 /** Other items for the same bin, to carry on reading. */
 const related = (item: Item) =>
@@ -78,20 +113,23 @@ const related = (item: Item) =>
 
 export function itemArticle(item: Item): Article {
   const others = related(item);
-  // The answer itself is the line under the heading, so the body starts after it.
-  const body = [
+  // What to do comes first; the search for the next item; then the reference material.
+  const todo = [
     item.prepare?.length
       ? `## Before it goes in\n\n${item.prepare.map((step) => `- ${step}`).join('\n')}`
       : '',
     item.dropOff ? `## Where to take it\n\n${item.dropOff}` : '',
     item.varies ? `## Does it depend on my council?\n\n${item.varies}` : '',
-    `## ${recyclableQuestion(item)}\n\n${recyclableAnswer(item)}`,
     `## Check your own bins\n\nCouncils don't all collect the same bins, and some take more than others. [Look up your address](/) to see your bins and your bin day, or read [what each lid colour means](/guides/bin-lid-colours).`,
-    `## Sources\n\n${item.sources.map((source) => `- [${source.name}](${source.url})`).join('\n')}`,
+  ];
+  const reference = [
+    `## ${recyclableQuestion(item)}\n\n${recyclableAnswer(item)}`,
     others.length
       ? `## More for the ${BINS[item.bin].name.toLowerCase()}\n\n${others.map((other) => `- [${other.name}](${itemPath(other)})`).join('\n')}`
       : '',
-  ].filter(Boolean);
+    `## Sources\n\n${item.sources.map((source) => `- [${source.name}](${source.url})`).join('\n')}`,
+  ];
+  const html = (parts: string[]) => markdownToHtml(parts.filter(Boolean).join('\n\n'));
   return {
     path: itemPath(item),
     title: itemQuestion(item),
@@ -111,7 +149,9 @@ export function itemArticle(item: Item): Article {
       '/guides/bin-lid-colours',
       ...(item.bin === 'organics' || item.bin === 'glass' ? ['/guides/fogo-and-glass-bins'] : []),
     ],
-    html: card(item) + markdownToHtml(body.join('\n\n')),
+    // The answer card carries the answer, so the heading needs no line under it.
+    hero: 'answer',
+    html: card(item) + html(todo) + ITEM_SEARCH_SLOT + html(reference) + alsoCalled(item),
     schema: () => [
       {
         '@context': 'https://schema.org',
@@ -146,6 +186,21 @@ export const itemsIndex: Article = {
     'Pizza boxes, batteries, soft plastics, coffee cups and more: which household bin each one goes in in Australia, or where to take it instead.',
   updated: CHECKED,
   parents: [{ name: 'Guides', path: '/guides' }],
+  hero: 'plain',
+  schema: (origin) => [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Which bin does it go in?',
+      numberOfItems: ITEMS.length,
+      itemListElement: ITEMS.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: itemQuestion(item),
+        url: origin + itemPath(item),
+      })),
+    },
+  ],
   related: [
     '/guides/kids/which-bin',
     '/guides/bin-lid-colours',
@@ -153,25 +208,18 @@ export const itemsIndex: Article = {
     '/data/bin-collections',
   ],
   html: [
-    binRow(
-      [
-        ['red', 'General waste'],
-        ['yellow', 'Recycling'],
-        ['lime', 'Organics'],
-        ['purple', 'Glass'],
-      ],
-      'The usual Australian bin lids. Not every home has all four.',
+    ITEM_SEARCH_SLOT,
+    markdownToHtml(
+      'These are the usual answers across Australia, each checked against government and recycling sources. Councils differ, so where an answer depends on yours, the page says so. [Look up your address](/) to see the bins you have, or, with the kids, try [Which bin? A guide for kids](/guides/kids/which-bin).',
     ),
-    markdownToHtml(`These are the usual answers across Australia, each checked against government and recycling sources. Councils differ, so where an answer depends on yours, the page says so. [Look up your address](/) to see the bins you have, or, with the kids, try [Which bin? A guide for kids](/guides/kids/which-bin).
-
-${ORDER.filter((bin) => ITEMS.some((item) => item.bin === bin))
-  .map(
-    (bin) =>
-      `## ${BINS[bin].name}\n\n${ITEMS.filter((item) => item.bin === bin)
-        .map((item) => `- [${item.name}](${itemPath(item)})`)
-        .join('\n')}`,
-  )
-  .join('\n\n')}`),
+    ...ORDER.filter((bin) => ITEMS.some((item) => item.bin === bin)).map(
+      (bin) =>
+        `<h2 class="bin-heading">${binIcon(bin)}${escapeHtml(BINS[bin].name)}</h2>${markdownToHtml(
+          ITEMS.filter((item) => item.bin === bin)
+            .map((item) => `- [${item.name}](${itemPath(item)})`)
+            .join('\n'),
+        )}`,
+    ),
   ].join('\n'),
 };
 

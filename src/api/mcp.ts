@@ -1,11 +1,13 @@
 import type { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
+import { itemResult, searchItems } from '../content/item-search.js';
 import { normaliseState } from '../core/address.js';
 import { BinDaysError } from '../core/errors.js';
+import { binsOf } from '../councils/bins.js';
 import { binStats } from '../councils/stats.js';
 import type { BinDaysService } from '../service.js';
-import { CollectionsQuery, CouncilsQuery, schema } from './openapi.js';
+import { CollectionsQuery, CouncilsQuery, ItemsQuery, schema } from './openapi.js';
 
 /**
  * A Model Context Protocol server at `/mcp`, so an AI assistant can answer "which bins go out at
@@ -24,7 +26,7 @@ interface Tool {
 
 const DaysInput = CollectionsQuery.pick({ address: true, date: true, from: true, to: true });
 
-function tools(service: BinDaysService): Record<string, Tool> {
+function tools(service: BinDaysService, origin: string): Record<string, Tool> {
   return {
     get_bin_days: {
       description:
@@ -45,6 +47,20 @@ function tools(service: BinDaysService): Record<string, Tool> {
       run: ({ state }: z.infer<typeof CouncilsQuery>) => {
         const normalised = normaliseState(state);
         return { councils: service.registry.list(normalised ? { state: normalised } : {}) };
+      },
+    },
+    which_bin: {
+      description:
+        'Which household bin an item goes in, in Australia ("pizza box", "batteries", "styrofoam"), or where to take it instead, with a link to the answer and its sources. Give a council id (from list_councils) to also say which of that council\'s usual bins it goes in.',
+      input: ItemsQuery.pick({ q: true, council: true }),
+      run: ({ q = '', council }: { q?: string; council?: string }) => {
+        if (council && !service.registry.get(council))
+          throw new BinDaysError('INVALID_INPUT', `No supported council "${council}"`);
+        return {
+          items: searchItems(q, 5).map((item) =>
+            itemResult(item, origin, council ? binsOf(council) : undefined),
+          ),
+        };
       },
     },
     get_bin_statistics: {
@@ -70,12 +86,13 @@ const answer = (data: unknown, isError = false) => ({
   ...(isError ? { isError } : { structuredContent: data }),
 });
 
-export function addMcpRoutes(app: Hono, service: BinDaysService): void {
-  const available = tools(service);
+export function addMcpRoutes(app: Hono, service: BinDaysService, siteUrl?: string): void {
   app.use('/mcp', cors({ origin: '*', exposeHeaders: ['mcp-protocol-version'] }));
   // Stateless: nothing to stream back to, and no session to end.
   app.on(['GET', 'DELETE'], '/mcp', (c) => c.body(null, 405, { allow: 'POST' }));
   app.post('/mcp', async (c) => {
+    // Links in answers point at this site, wherever it's served from.
+    const available = tools(service, siteUrl ?? new URL(c.req.url).origin);
     const message = await c.req.json().catch(() => undefined);
     if (!message || typeof message !== 'object' || Array.isArray(message))
       return c.json(failure(null, -32600, 'Send one JSON-RPC request per POST.'), 400);
@@ -96,7 +113,7 @@ export function addMcpRoutes(app: Hono, service: BinDaysService): void {
             capabilities: { tools: {} },
             serverInfo: { name: 'bin-days', title: 'Bin Days', version: '1' },
             instructions:
-              'Use get_bin_days to answer when bin day is, or which bins go out, for an Australian street address. Dates marked "projected" are worked out from the regular cycle, so a public holiday can move them. A day with a "holiday" falls on or after a public holiday that week: tell the user the council may move it.',
+              'Use get_bin_days to answer when bin day is, or which bins go out, for an Australian street address, and which_bin for which bin an item goes in. Dates marked "projected" are worked out from the regular cycle, so a public holiday can move them. A day with a "holiday" falls on or after a public holiday that week: tell the user the council may move it.',
           }),
         );
       }

@@ -12,7 +12,7 @@ import {
 } from '@mantine/core';
 import { AnimatePresence, m } from 'motion/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { pageHeading, STATE_NAMES } from '../../src/councils/names.js';
+import { pageHeading, STATE_NAMES, shortCouncilName } from '../../src/councils/names.js';
 import { track } from './analytics.js';
 import {
   ApiError,
@@ -30,6 +30,7 @@ import { Faq } from './components/Faq.js';
 import { HomeDirectory } from './components/HomeDirectory.js';
 import { LocalFacts } from './components/LocalFacts.js';
 import { Outbound } from './components/Outbound.js';
+import { PlaceWhichBin } from './components/PlaceWhichBin.js';
 import { StateDirectory } from './components/StateDirectory.js';
 import { ThemeToggle } from './components/ThemeToggle.js';
 
@@ -240,39 +241,49 @@ export function App() {
           </Breadcrumbs>
         )}
         <section
-          className={['hero', !isHome && 'hero-compact', folded && 'hero-answered']
+          className={[
+            'hero',
+            !isHome && 'hero-compact',
+            folded && 'hero-answered',
+            page.hero && `hero-${page.hero}`,
+          ]
             .filter(Boolean)
             .join(' ')}
         >
-          <m.div
-            className="hero-bins"
-            initial="hidden"
-            animate="shown"
-            variants={{ shown: { transition: { staggerChildren: 0.09 } } }}
-          >
-            {(['general', 'recycling', 'organics', 'glass'] as const).map((type, index) => (
-              <m.div
-                key={type}
-                variants={{
-                  hidden: { opacity: 0, y: 30, scale: 0.7 },
-                  shown: {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    transition: { type: 'spring', stiffness: 300, damping: 18 },
-                  },
-                }}
-              >
-                <BinIcon type={type} size={76} greet={0.7 + index * 0.16} />
-              </m.div>
-            ))}
-          </m.div>
+          {/* A page that opens with its answer draws only that answer's bins. */}
+          {!page.hero && (
+            <m.div
+              className="hero-bins"
+              initial="hidden"
+              animate="shown"
+              variants={{ shown: { transition: { staggerChildren: 0.09 } } }}
+            >
+              {(['general', 'recycling', 'organics', 'glass'] as const).map((type, index) => (
+                <m.div
+                  key={type}
+                  variants={{
+                    hidden: { opacity: 0, y: 30, scale: 0.7 },
+                    shown: {
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                      transition: { type: 'spring', stiffness: 300, damping: 18 },
+                    },
+                  }}
+                >
+                  <BinIcon type={type} size={76} greet={0.7 + index * 0.16} />
+                </m.div>
+              ))}
+            </m.div>
+          )}
           {/* No entrance animation: the server already painted this heading in the same place. */}
           <div>
             <Title className="hero-title">{heading.title}</Title>
-            <Text className="hero-lede" c="dimmed">
-              {heading.lede}
-            </Text>
+            {heading.lede && (
+              <Text className="hero-lede" c="dimmed">
+                {heading.lede}
+              </Text>
+            )}
             {!article && (
               <AddressForm
                 address={address}
@@ -339,6 +350,12 @@ export function App() {
             )}
             {!holding && page.local && council && council.id === page.council?.id && (
               <LocalFacts local={page.local} stateName={STATE_NAMES[council.state]} />
+            )}
+            {!holding && page.whichBin && council && council.id === page.council?.id && (
+              <PlaceWhichBin
+                items={page.whichBin}
+                where={page.suburb?.name ?? shortCouncilName(council.name)}
+              />
             )}
             {!holding && page.faq && council?.id === page.council?.id && <Faq faq={page.faq} />}
             {/* Browsing for a council: the whole section before a lookup, a short list after one.

@@ -1,12 +1,25 @@
-// Researched 2026-11-26. Each item cites where its answer comes from.
+// Researched 2026-11-26, and items added 2026-12-13. Each item cites where its answer comes from.
 const ACT = 'ACT Recyclopaedia';
 const RNY = 'Planet Ark RecyclingNearYou';
 const SA = 'Green Industries SA Which Bin';
 const NSW_FOGO = 'NSW EPA: What can and can’t go in your FOGO bin';
+const GE = 'Glen Eira City Council A–Z guide';
+const SYD = 'City of Sydney: What Christmas left behind';
+const PENRITH = 'Penrith City Council: Christmas waste tips';
+const GE_AZ =
+  'https://www.gleneira.vic.gov.au/services/rubbish-and-recycling/rubbish-or-recyclable-our-a-z-guide';
+const ACT_ITEMS = 'https://www.cityservices.act.gov.au/recyclopaedia/items';
+const SA_AZ = 'https://www.whichbin.sa.gov.au/a-z-items';
+const SYD_URL =
+  'https://news.cityofsydney.nsw.gov.au/articles/what-christmas-left-behind-a-guide-to-what-you-can-and-cant-recycle';
+const PENRITH_URL = 'https://penrithcity.nsw.gov.au/waste-environment/waste/christmas-waste-tips';
+const NSW_FOGO_URL =
+  'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/what-can-go-in-your-fogo-bin';
 
 export const ITEM_DATA = [
   {
     slug: 'pizza-boxes',
+    aliases: ['pizza box', 'greasy cardboard'],
     name: 'Pizza boxes',
     bin: 'recycling',
     answer:
@@ -25,6 +38,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'batteries',
+    aliases: ['battery', 'AA batteries', 'button batteries', 'lithium batteries'],
     name: 'Batteries',
     bin: 'none',
     answer:
@@ -42,6 +56,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'soft-plastics',
+    aliases: ['plastic bags', 'shopping bags', 'plastic wrap', 'scrunchable plastic'],
     name: 'Soft plastics (plastic bags and wrappers)',
     bin: 'none',
     answer:
@@ -50,17 +65,15 @@ export const ITEM_DATA = [
     varies:
       'The REDcycle supermarket program closed in November 2022. Some councils run their own soft plastics services, such as Curby in Central Coast and Newcastle (NSW), so check with yours.',
     dropOff:
-      'As of November 2026, more than 700 Woolworths supermarkets and some Coles stores collect household soft plastics in store.',
+      'As of December 2026, more than 700 Woolworths supermarkets and some Coles stores collect household soft plastics in store.',
     sources: [
       { name: RNY, url: 'https://recyclingnearyou.com.au/material/home/soft-plastics' },
-      {
-        name: 'Woolworths Group (12 November 2026)',
-        url: 'https://woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/national-recycling-week.html',
-      },
+      { name: ACT, url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/s/soft-plastics' },
     ],
   },
   {
     slug: 'coffee-cups',
+    aliases: ['takeaway coffee cup', 'disposable cup', 'coffee cup lids'],
     name: 'Takeaway coffee cups',
     bin: 'general',
     answer:
@@ -77,6 +90,8 @@ export const ITEM_DATA = [
   },
   {
     slug: 'glass-bottles-and-jars',
+    glass: true,
+    aliases: ['glass bottle', 'jars', 'wine bottles', 'beer bottles'],
     name: 'Glass bottles and jars',
     bin: 'recycling',
     answer:
@@ -97,6 +112,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'aluminium-cans',
+    aliases: ['drink cans', 'soft drink cans', 'beer cans', 'aluminum cans'],
     name: 'Aluminium cans',
     bin: 'recycling',
     answer:
@@ -115,6 +131,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'aerosol-cans',
+    aliases: ['spray cans', 'deodorant cans', 'aerosols'],
     name: 'Aerosol cans',
     bin: 'recycling',
     answer:
@@ -130,6 +147,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'nappies',
+    aliases: ['diapers', 'disposable nappies'],
     name: 'Nappies',
     bin: 'general',
     answer:
@@ -141,6 +159,8 @@ export const ITEM_DATA = [
   },
   {
     slug: 'food-scraps',
+    organics: 'food',
+    aliases: ['food waste', 'leftovers', 'fruit and vegetable scraps', 'vegie scraps'],
     name: 'Food scraps',
     bin: 'organics',
     answer:
@@ -161,6 +181,8 @@ export const ITEM_DATA = [
   },
   {
     slug: 'garden-waste',
+    organics: 'garden',
+    aliases: ['grass clippings', 'leaves', 'prunings', 'green waste', 'weeds'],
     name: 'Garden waste and grass clippings',
     bin: 'organics',
     answer:
@@ -175,6 +197,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'polystyrene',
+    aliases: ['styrofoam', 'foam boxes', 'foam packaging', 'EPS'],
     name: 'Polystyrene',
     bin: 'general',
     answer:
@@ -188,6 +211,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'light-globes',
+    aliases: ['light bulbs', 'globes', 'LED bulbs', 'fluorescent globes'],
     name: 'Light globes',
     bin: 'none',
     answer:
@@ -206,6 +230,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'mobile-phones',
+    aliases: ['old phones', 'smartphones', 'phone'],
     name: 'Mobile phones',
     bin: 'none',
     answer:
@@ -223,6 +248,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'e-waste',
+    aliases: ['electronics', 'computers', 'TVs', 'laptops', 'cables'],
     name: 'E-waste (TVs, computers and electronics)',
     bin: 'none',
     answer:
@@ -239,6 +265,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'paint',
+    aliases: ['paint tins', 'leftover paint'],
     name: 'Paint',
     bin: 'none',
     answer:
@@ -253,6 +280,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'gas-bottles',
+    aliases: ['LPG bottles', 'BBQ gas bottle', 'gas cylinders'],
     name: 'Gas bottles',
     bin: 'none',
     answer:
@@ -269,6 +297,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'clothes-and-textiles',
+    aliases: ['clothes', 'old clothes', 'textiles', 'fabric'],
     name: 'Clothes and textiles',
     bin: 'none',
     answer:
@@ -282,6 +311,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'shredded-paper',
+    aliases: ['shredding'],
     name: 'Shredded paper',
     bin: 'general',
     answer:
@@ -298,6 +328,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'egg-cartons',
+    aliases: ['egg carton', 'egg boxes'],
     name: 'Egg cartons',
     bin: 'recycling',
     answer: 'Cardboard egg cartons go in the recycling bin with other cardboard.',
@@ -308,6 +339,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'milk-and-juice-cartons',
+    aliases: ['milk cartons', 'juice boxes', 'Tetra Pak', 'liquid paperboard'],
     name: 'Milk and juice cartons',
     bin: 'recycling',
     answer:
@@ -329,6 +361,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'plastic-bottles',
+    aliases: ['water bottles', 'soft drink bottles', 'PET bottles', 'plastic containers'],
     name: 'Plastic bottles',
     bin: 'recycling',
     answer:
@@ -342,6 +375,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'bottle-lids',
+    aliases: ['lids', 'caps', 'bottle caps', 'plastic lids'],
     name: 'Bottle lids',
     bin: 'general',
     answer:
@@ -358,6 +392,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'takeaway-containers',
+    aliases: ['takeaway boxes', 'plastic takeaway containers'],
     name: 'Plastic takeaway containers',
     bin: 'recycling',
     answer:
@@ -375,6 +410,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'aluminium-foil',
+    aliases: ['foil', 'tin foil', 'alfoil', 'foil trays'],
     name: 'Aluminium foil',
     bin: 'recycling',
     answer:
@@ -392,6 +428,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'tissues-and-paper-towel',
+    aliases: ['tissues', 'paper towels', 'serviettes', 'napkins'],
     name: 'Tissues and paper towel',
     bin: 'general',
     answer:
@@ -409,6 +446,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'broken-glass-and-ceramics',
+    aliases: ['broken glass', 'ceramics', 'crockery', 'plates', 'mugs'],
     name: 'Broken glass and ceramics (including drinking glasses)',
     bin: 'general',
     answer:
@@ -425,6 +463,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'coffee-pods',
+    aliases: ['Nespresso pods', 'coffee capsules', 'pods'],
     name: 'Coffee pods',
     bin: 'general',
     answer:
@@ -441,6 +480,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'medicines',
+    aliases: ['medication', 'tablets', 'expired medicine', 'pills'],
     name: 'Medicines',
     bin: 'none',
     answer:
@@ -454,6 +494,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'needles-and-sharps',
+    aliases: ['syringes', 'sharps', 'needles', 'insulin needles'],
     name: 'Needles and sharps',
     bin: 'none',
     answer:
@@ -475,6 +516,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'dog-poo',
+    aliases: ['dog poop', 'pet waste', 'dog waste', 'poo bags'],
     name: 'Dog poo',
     bin: 'general',
     answer: 'Dog poo goes in the general waste bin. It does not go in the recycling bin.',
@@ -490,6 +532,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'cooking-oil',
+    aliases: ['used cooking oil', 'frying oil', 'fat'],
     name: 'Cooking oil',
     bin: 'general',
     answer:
@@ -504,6 +547,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'bread-bags',
+    aliases: ['bread bag', 'bread tags'],
     name: 'Bread bags',
     bin: 'none',
     answer:
@@ -512,15 +556,13 @@ export const ITEM_DATA = [
     dropOff:
       'More than 700 Woolworths supermarkets collect bread bags with other clean soft plastics.',
     sources: [
-      {
-        name: 'Woolworths Group (12 November 2026)',
-        url: 'https://woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/national-recycling-week.html',
-      },
+      { name: RNY, url: 'https://recyclingnearyou.com.au/material/home/soft-plastics' },
       { name: ACT, url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/s/soft-plastics' },
     ],
   },
   {
     slug: 'receipts',
+    aliases: ['receipt', 'docket', 'thermal paper'],
     name: 'Receipts',
     bin: 'general',
     answer:
@@ -535,6 +577,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'compostable-plastics',
+    aliases: ['compostable bags', 'biodegradable bags', 'compostable packaging'],
     name: 'Compostable plastics (including biodegradable plastics)',
     bin: 'general',
     answer:
@@ -552,6 +595,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'plastic-toys',
+    aliases: ['toys', 'old toys'],
     name: 'Plastic toys and hard plastics',
     bin: 'general',
     answer:
@@ -566,6 +610,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'mirrors-and-window-glass',
+    aliases: ['mirror', 'window glass', 'glass panes'],
     name: 'Mirrors and window glass',
     bin: 'general',
     answer:
@@ -583,6 +628,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'wet-wipes',
+    aliases: ['baby wipes', 'flushable wipes', 'wipes'],
     name: 'Wet wipes',
     bin: 'general',
     answer:
@@ -593,6 +639,7 @@ export const ITEM_DATA = [
   },
   {
     slug: 'container-deposit-scheme',
+    aliases: ['10c refund', 'Return and Earn', 'Containers for Change', 'cash for cans'],
     name: 'Refundable drink containers',
     bin: 'recycling',
     answer:
@@ -614,6 +661,1336 @@ export const ITEM_DATA = [
       {
         name: 'Clarence City Council: Recycle Rewards launch',
         url: 'https://www.ccc.tas.gov.au/notice/recycle-rewards-launches-1-may-2025-cash-in-your-containers/',
+      },
+    ],
+  },
+  // Added 2026-12-13: packaging and Christmas.
+  // Christmas
+  {
+    slug: 'wrapping-paper',
+    name: 'Wrapping paper',
+    bin: 'recycling',
+    aliases: [
+      'gift wrap',
+      'Christmas wrapping paper',
+      'foil wrapping paper',
+      'glitter wrapping paper',
+      'cellophane',
+    ],
+    answer:
+      'Wrapping paper made only of paper goes in the recycling bin, even with a little sticky tape on it. Foil, metallic, glitter and plastic wrapping paper, and cellophane, go in the general waste bin.',
+    prepare: [
+      'Take off ribbons, bows and gift tags with string',
+      'Keep good paper to reuse next year',
+    ],
+    varies:
+      'If it does not tear easily, or has a shiny or silver backing, it is not paper. The ACT asks you to compost small ripped bits, because they are too small to be recycled.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/w/wrapping-paper` },
+      { name: SYD, url: SYD_URL },
+      { name: PENRITH, url: PENRITH_URL },
+    ],
+  },
+  {
+    slug: 'christmas-trees',
+    name: 'Real Christmas trees',
+    bin: 'organics',
+    organics: 'garden',
+    aliases: [
+      'Christmas tree',
+      'real Christmas tree',
+      'natural Christmas tree',
+      'pine tree',
+      'Xmas tree',
+      'live Christmas tree',
+    ],
+    answer:
+      'Real Christmas trees are garden waste. Cut them into pieces and put them in the green-lid garden or FOGO bin.',
+    prepare: [
+      'Take off all decorations, lights and tinsel',
+      'Cut the tree into pieces so the lid still shuts',
+      'Do not wrap it in plastic',
+    ],
+    varies:
+      'Many councils also collect whole trees or run a drop-off day after Christmas, and mulch them. Some, like the City of Sydney, collect trees left beside the green bin. Check your council’s website.',
+    sources: [
+      { name: SYD, url: SYD_URL },
+      { name: PENRITH, url: PENRITH_URL },
+      { name: SA, url: SA_AZ },
+    ],
+  },
+  {
+    slug: 'artificial-christmas-trees',
+    name: 'Artificial Christmas trees',
+    bin: 'general',
+    aliases: ['fake Christmas tree', 'plastic Christmas tree', 'artificial tree'],
+    answer:
+      'Artificial Christmas trees cannot be recycled. Donate or sell a tree in good condition. Otherwise cut it into smaller pieces for the general waste bin, or book a hard rubbish collection.',
+    prepare: ['Take off decorations and lights'],
+    varies:
+      'Trees with built-in lights are e-waste and must not go in any household bin. Some councils, such as Glen Eira (Vic) and Penrith (NSW), suggest a hard rubbish or bulky waste collection instead of the bin.',
+    dropOff: 'Op shops may take trees in good condition.',
+    sources: [
+      { name: SA, url: SA_AZ },
+      { name: GE, url: `${GE_AZ}/christmas-trees-artificial` },
+      { name: SYD, url: SYD_URL },
+    ],
+  },
+  {
+    slug: 'christmas-lights',
+    name: 'Christmas lights (fairy lights)',
+    bin: 'none',
+    aliases: [
+      'fairy lights',
+      'Christmas lights',
+      'string lights',
+      'LED lights',
+      'solar fairy lights',
+      'Xmas lights',
+    ],
+    answer:
+      'Christmas and fairy lights are e-waste, so they do not go in the recycling bin. Take broken lights to an e-waste drop-off.',
+    prepare: ['Take out any batteries'],
+    varies:
+      'In Victoria it is illegal to put e-waste in any household bin. The ACT allows broken plug-in lights in the general waste bin if you bag them, but never lights with built-in batteries, such as solar or rechargeable ones.',
+    dropOff:
+      'Take them to your council’s e-waste drop-off or community recycling centre. Lights that still work can be donated or sold.',
+    sources: [
+      { name: GE, url: `${GE_AZ}/fairy-lights` },
+      { name: SYD, url: SYD_URL },
+      { name: ACT, url: `${ACT_ITEMS}/d/christmas-decorations,-lights-and-trees` },
+    ],
+  },
+  {
+    slug: 'tinsel-and-decorations',
+    name: 'Tinsel and Christmas decorations',
+    bin: 'general',
+    aliases: ['tinsel', 'baubles', 'Christmas decorations', 'ornaments', 'Xmas decorations'],
+    answer:
+      'Tinsel, baubles and other Christmas decorations go in the general waste bin. They are made of mixed materials that cannot be separated, and tinsel tangles in sorting machines.',
+    prepare: ['Keep decorations in good condition to reuse, or donate them'],
+    varies:
+      'Decorations made only of paper or cardboard, such as children’s craft, can go in the recycling bin. Anything with lights or batteries is e-waste.',
+    dropOff: 'Op shops may take decorations in good condition.',
+    sources: [
+      { name: SA, url: SA_AZ },
+      { name: GE, url: `${GE_AZ}/tinsel` },
+      { name: PENRITH, url: PENRITH_URL },
+    ],
+  },
+  {
+    slug: 'christmas-crackers',
+    name: 'Christmas crackers (bon bons)',
+    bin: 'general',
+    aliases: ['bon bons', 'bonbons', 'Christmas crackers', 'crackers', 'paper hats'],
+    answer:
+      'Whole Christmas crackers are mixed materials, so they go in the general waste bin. If you pull them apart, clean cardboard tubes and plain paper slips can go in the recycling bin.',
+    prepare: [
+      'Pull off ribbons and foil, and take out the plastic toy',
+      'Put the ribbon, foil and toy in general waste, or keep the toy',
+    ],
+    sources: [
+      {
+        name: 'Planet Ark: Avoiding top Christmas waste culprits',
+        url: 'https://planetark.com/newsroom/news/pa-pointers-avoiding-top-christmas-waste-culprits',
+      },
+      {
+        name: 'Shoalhaven City Council: Christmas decorations',
+        url: 'https://www.shoalhaven.nsw.gov.au/Home-and-property/Recycling-and-waste/A-Z-recycling-and-disposal-guide/Christmas-Decorations',
+      },
+    ],
+  },
+  {
+    slug: 'greeting-cards',
+    name: 'Greeting cards',
+    bin: 'recycling',
+    aliases: ['Christmas cards', 'birthday cards', 'cards', 'glitter cards', 'musical cards'],
+    answer:
+      'Plain paper greeting cards and their envelopes go in the recycling bin. Cards with glitter, foil, plastic or fabric on them go in the general waste bin.',
+    varies:
+      'Cards that play music or light up have small batteries and must not go in any bin. Take them to a battery or e-waste drop-off.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/g/greeting-cards` },
+      { name: SYD, url: SYD_URL },
+    ],
+  },
+  {
+    slug: 'ribbons-and-bows',
+    name: 'Ribbons and bows',
+    bin: 'general',
+    aliases: ['ribbon', 'gift bows', 'bows', 'string', 'twine'],
+    answer:
+      'Ribbons, bows and string cannot be recycled. Keep them to reuse next year, or put them in the general waste bin.',
+    prepare: ['Take them off wrapping paper, cards and gift bags before recycling the paper'],
+    sources: [
+      { name: PENRITH, url: PENRITH_URL },
+      {
+        name: 'Woollahra Council: How to recycle right these holidays',
+        url: 'https://www.woollahra.nsw.gov.au/News/how-to-recycle-right-these-holidays',
+      },
+    ],
+  },
+  {
+    slug: 'gift-bags',
+    name: 'Gift bags',
+    bin: 'recycling',
+    aliases: ['gift bag', 'paper gift bag', 'present bag', 'Christmas bag'],
+    answer:
+      'Keep gift bags to use again. Paper gift bags can go in the recycling bin once you remove rope or ribbon handles. Plastic, foil or glitter bags go in the general waste bin.',
+    prepare: ['Remove rope, string or ribbon handles and tags'],
+    sources: [
+      {
+        name: 'Woollahra Council: How to recycle right these holidays',
+        url: 'https://www.woollahra.nsw.gov.au/News/how-to-recycle-right-these-holidays',
+      },
+      { name: SYD, url: SYD_URL },
+    ],
+  },
+  {
+    slug: 'cardboard-boxes',
+    name: 'Cardboard boxes and gift boxes',
+    bin: 'recycling',
+    aliases: ['cardboard', 'boxes', 'gift boxes', 'moving boxes', 'delivery boxes', 'shoe boxes'],
+    answer:
+      'Cardboard boxes, including gift and delivery boxes, go in the recycling bin. Flatten them and put them in loose.',
+    prepare: [
+      'Take out polystyrene, bubble wrap and plastic packaging',
+      'Flatten or cut up boxes so the lid closes',
+      'Do not fill boxes with other recycling',
+    ],
+    dropOff:
+      'For large amounts, many councils run free cardboard drop-offs or bulk cardboard collections.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/c/cardboard` },
+      { name: GE, url: `${GE_AZ}/cardboard` },
+    ],
+  },
+  {
+    slug: 'bubble-wrap',
+    name: 'Bubble wrap',
+    bin: 'general',
+    aliases: ['bubblewrap', 'air pillows', 'plastic packaging', 'padded bags'],
+    answer:
+      'Bubble wrap is a soft plastic, so it never goes in the recycling bin. Keep it to reuse, or put it in the general waste bin.',
+    varies:
+      'Some supermarkets collect clean soft plastics in store; check the list of accepted items before you take bubble wrap.',
+    dropOff: 'Some Woolworths stores accept clean, dry household soft plastics (conditions apply).',
+    sources: [
+      { name: GE, url: `${GE_AZ}/bubble-wrap` },
+      { name: SA, url: SA_AZ },
+      { name: ACT, url: `${ACT_ITEMS}/s/soft-plastics` },
+    ],
+  },
+  {
+    slug: 'packing-peanuts',
+    name: 'Packing peanuts and foam beads',
+    bin: 'general',
+    aliases: ['packing peanuts', 'foam peanuts', 'foam beads', 'bean bag balls'],
+    answer:
+      'Packing peanuts and foam beads are polystyrene and cannot be recycled. Put them in a tied bag in the general waste bin so they do not blow away as litter.',
+    dropOff: 'When something is delivered, you can ask the retailer to take the packaging away.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/p/polystyrene` },
+      { name: PENRITH, url: PENRITH_URL },
+    ],
+  },
+  // Paper and packaging
+  {
+    slug: 'newspapers-and-magazines',
+    name: 'Newspapers and magazines',
+    bin: 'recycling',
+    aliases: ['newspaper', 'magazines', 'junk mail', 'catalogues', 'brochures'],
+    answer: 'Newspapers, magazines, catalogues and junk mail go in the recycling bin.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/b/books,-newspapers,-comics,-magazines,-pamphlets` },
+      { name: SA, url: SA_AZ },
+      { name: GE, url: `${GE_AZ}/newspaper` },
+    ],
+  },
+  {
+    slug: 'envelopes',
+    name: 'Envelopes',
+    bin: 'recycling',
+    aliases: ['envelope', 'window envelopes', 'padded envelopes', 'mail'],
+    answer:
+      'Paper envelopes go in the recycling bin, including ones with a plastic window. You do not need to remove the window.',
+    varies:
+      'Padded envelopes lined with bubble wrap, and plastic post satchels such as Express Post packs, go in the general waste bin. Envelopes padded with paper can be recycled.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/e/envelopes` },
+      { name: GE, url: `${GE_AZ}/envelopes` },
+    ],
+  },
+  {
+    slug: 'paper-bags',
+    name: 'Paper bags',
+    bin: 'recycling',
+    aliases: ['paper bag', 'brown paper bag', 'shopping bag', 'mushroom bags'],
+    answer:
+      'Clean paper bags go in the recycling bin. Bags with a wax or plastic lining go in the general waste bin.',
+    varies:
+      'In South Australia, food-soiled paper bags can go in the green organics bin. NSW FOGO rules do not allow paper bags in the FOGO bin.',
+    sources: [
+      { name: GE, url: `${GE_AZ}/paper-bags` },
+      { name: SA, url: SA_AZ },
+      { name: NSW_FOGO, url: NSW_FOGO_URL },
+    ],
+  },
+  {
+    slug: 'books',
+    name: 'Books',
+    bin: 'recycling',
+    aliases: ['old books', 'paperbacks', 'textbooks', 'phone books', 'hardcover books'],
+    answer: 'Donate books in good condition. Books that cannot be reused go in the recycling bin.',
+    prepare: ['Remove hard spines and plastic covers (they go in general waste)'],
+    dropOff: 'Op shops, Lifeline and street libraries take books in good condition.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/b/books,-newspapers,-comics,-magazines,-pamphlets` },
+      { name: GE, url: `${GE_AZ}/books` },
+    ],
+  },
+  {
+    slug: 'chip-packets',
+    name: 'Chip packets',
+    bin: 'general',
+    aliases: ['chip packet', 'crisp packets', 'chip bags', 'snack wrappers', 'lolly wrappers'],
+    answer:
+      'Chip packets are soft plastic, often lined with foil, so they never go in the recycling bin. Put them in the general waste bin.',
+    varies:
+      'They are not aluminium foil, so do not add them to your foil ball. Some supermarket soft plastics drop-offs accept them; check the accepted items list first.',
+    dropOff: 'Some Woolworths stores accept clean, dry household soft plastics (conditions apply).',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/s/soft-plastics` },
+      { name: GE, url: `${GE_AZ}/soft-plastics` },
+    ],
+  },
+  {
+    slug: 'cling-wrap',
+    name: 'Cling wrap',
+    bin: 'general',
+    aliases: ['cling film', 'Glad Wrap', 'plastic wrap', 'GladWrap'],
+    answer:
+      'Cling wrap is a soft plastic, so it goes in the general waste bin, never the recycling bin.',
+    varies:
+      'Clean aluminium foil is a recyclable alternative: wipe it clean and scrunch it into a ball for the recycling bin.',
+    sources: [
+      { name: GE, url: `${GE_AZ}/cling-wrap` },
+      { name: ACT, url: `${ACT_ITEMS}/s/soft-plastics` },
+    ],
+  },
+  {
+    slug: 'plastic-straws',
+    name: 'Straws',
+    bin: 'general',
+    aliases: ['plastic straws', 'paper straws', 'drinking straws', 'straw'],
+    answer:
+      'Straws are too small to be sorted, so they go in the general waste bin, never the recycling bin. This includes paper straws.',
+    varies:
+      'In South Australia, paper and other compostable straws can go in the green organics bin. Single-use plastic straws are banned from sale in several states, with exemptions for people who need them.',
+    sources: [
+      { name: GE, url: `${GE_AZ}/straws` },
+      { name: SA, url: SA_AZ },
+      { name: ACT, url: `${ACT_ITEMS}/s/straws` },
+    ],
+  },
+  {
+    slug: 'plastic-cutlery',
+    name: 'Plastic cutlery',
+    bin: 'general',
+    aliases: [
+      'plastic forks',
+      'plastic spoons',
+      'plastic knives',
+      'disposable cutlery',
+      'takeaway cutlery',
+    ],
+    answer:
+      'Plastic cutlery goes in the general waste bin. It is too small and falls through the machines at recycling plants.',
+    varies:
+      'Glen Eira (Vic) puts all single-use cutlery in general waste, including bamboo and compostable cutlery. Single-use plastic cutlery is banned from sale in the ACT and NSW.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/c/cutlery-plastic` },
+      { name: SA, url: SA_AZ },
+      { name: GE, url: `${GE_AZ}/disposable-cutlery` },
+    ],
+  },
+  {
+    slug: 'meat-trays',
+    name: 'Meat trays',
+    bin: 'recycling',
+    aliases: [
+      'meat tray',
+      'plastic meat trays',
+      'foam meat trays',
+      'black plastic trays',
+      'soaker pads',
+    ],
+    answer:
+      'Clean, rigid plastic meat trays go in the recycling bin. Foam (polystyrene) trays, the absorbent pad and the plastic film go in the general waste bin.',
+    prepare: ['Remove the absorbent pad and plastic film', 'Rinse or wipe the tray clean'],
+    varies:
+      'The ACT accepts only plastic codes 1, 2, 3 and 5; trays marked 4, 6 or 7 go in general waste. Check the number on the base.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/m/meat-trays` },
+      { name: SA, url: SA_AZ },
+      { name: GE, url: `${GE_AZ}/meat-trays` },
+    ],
+  },
+  {
+    slug: 'toothpaste-tubes',
+    name: 'Toothpaste tubes',
+    bin: 'general',
+    aliases: ['toothpaste', 'squeeze tubes', 'sunscreen tubes', 'cosmetic tubes'],
+    answer:
+      'Toothpaste tubes are made of mixed materials, so they go in the general waste bin. The cardboard box goes in the recycling bin.',
+    sources: [
+      { name: GE, url: `${GE_AZ}/toiletries` },
+      { name: ACT, url: `${ACT_ITEMS}/c/cosmetic-tubes` },
+    ],
+  },
+  {
+    slug: 'blister-packs',
+    name: 'Blister packs',
+    bin: 'general',
+    aliases: [
+      'blister packs',
+      'pill packets',
+      'medicine packets',
+      'tablet packaging',
+      'Pharmacycle',
+    ],
+    answer:
+      'Empty blister packs mix foil and plastic, so they do not go in the recycling bin. Drop them at a Pharmacycle collection point, or put them in the general waste bin.',
+    varies:
+      'The ACT says packs made entirely of aluminium and larger than a credit card can go in the recycling bin. Packs that still have medicine in them go back to a pharmacy.',
+    dropOff:
+      'Pharmacycle takes empty blister packs at all Chemist Warehouse stores and some other pharmacies.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/m/medicine-packets-empty` },
+      { name: SA, url: SA_AZ },
+      { name: GE, url: `${GE_AZ}/blister-packs` },
+    ],
+  },
+  {
+    slug: 'squeeze-pouches',
+    name: 'Squeeze pouches (baby food and yoghurt)',
+    bin: 'general',
+    aliases: [
+      'baby food pouches',
+      'squeeze pouches',
+      'yoghurt pouches',
+      'food pouches',
+      'kids pouches',
+    ],
+    answer:
+      'Squeeze pouches for baby food and yoghurt go in the general waste bin. They are layered soft plastic and cannot be recycled at home.',
+    sources: [
+      { name: GE, url: `${GE_AZ}/squeeze-pouches` },
+      { name: ACT, url: `${ACT_ITEMS}/s/soft-plastics` },
+    ],
+  },
+  {
+    slug: 'pet-food-pouches',
+    name: 'Pet food pouches',
+    bin: 'general',
+    aliases: ['cat food pouches', 'dog food pouches', 'pet food sachets', 'pet food bags'],
+    answer:
+      'Pet food pouches and bags are soft plastic, so they do not go in the recycling bin. Use a pet food recycling program, or put them in the general waste bin.',
+    varies: 'Pet food tins are different: they go in the recycling bin.',
+    dropOff:
+      'The Royal Canin Recycling Program takes pet food bags and pouches at participating pet shops and vet clinics.',
+    sources: [{ name: ACT, url: `${ACT_ITEMS}/s/soft-plastics` }],
+  },
+  {
+    slug: 'steel-cans',
+    name: 'Steel cans (tin cans)',
+    bin: 'recycling',
+    aliases: ['tin cans', 'tins', 'food tins', 'pet food tins', 'baked bean cans', 'biscuit tins'],
+    answer:
+      'Empty steel food tins, such as baked bean, tuna and pet food cans, go in the recycling bin.',
+    prepare: [
+      'Empty and rinse them',
+      'Push the lid inside the can and squeeze the top shut so it does not fall out',
+    ],
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/s/steel-cans` },
+      { name: GE, url: `${GE_AZ}/metal-cans` },
+      { name: SA, url: SA_AZ },
+    ],
+  },
+  {
+    slug: 'plastic-plant-pots',
+    name: 'Plastic plant pots',
+    bin: 'general',
+    aliases: ['plant pots', 'pot plants', 'seedling pots', 'punnets', 'nursery pots'],
+    answer:
+      'Most councils do not take plastic plant pots in the recycling bin. Reuse or give them away, return them to Bunnings, or put broken ones in the general waste bin.',
+    varies:
+      'South Australia accepts plastic flower pots and trays in the yellow recycling bin. Terracotta, ceramic and concrete pots never go in the recycling bin.',
+    dropOff:
+      'Participating Bunnings stores take back polypropylene (PP5) plant pots, stakes and labels for reuse or recycling.',
+    sources: [
+      { name: ACT, url: `${ACT_ITEMS}/p/plant-pots` },
+      { name: GE, url: `${GE_AZ}/plant-pots-plastic` },
+      { name: SA, url: SA_AZ },
+    ],
+  },
+  {
+    slug: 'paper-cups',
+    name: 'Paper cups',
+    bin: 'general',
+    aliases: ['paper cups', 'party cups', 'disposable cups', 'water cooler cups'],
+    answer:
+      'Paper cups have a waterproof plastic or wax lining that cannot be separated, so they go in the general waste bin, not the recycling bin.',
+    varies:
+      'In South Australia, cups certified compostable (AS 4736 logo) can go in the green organics bin. The ACT and NSW FOGO rules do not accept them.',
+    sources: [
+      { name: SA, url: SA_AZ },
+      { name: ACT, url: `${ACT_ITEMS}/d/disposable-coffee-cups` },
+      { name: NSW_FOGO, url: NSW_FOGO_URL },
+    ],
+  },
+  {
+    slug: 'baking-paper',
+    name: 'Baking paper',
+    bin: 'general',
+    aliases: [
+      'baking paper',
+      'parchment paper',
+      'greaseproof paper',
+      'waxed paper',
+      'muffin cases',
+    ],
+    answer:
+      'Used baking paper goes in the general waste bin. It is coated, so it cannot be recycled with other paper.',
+    varies:
+      'In South Australia, baking paper certified compostable (AS 4736 logo on the box) can go in the green organics bin. NSW FOGO rules do not allow any baking paper.',
+    sources: [
+      { name: SA, url: SA_AZ },
+      { name: NSW_FOGO, url: NSW_FOGO_URL },
+      { name: ACT, url: `${ACT_ITEMS}/p/paper` },
+    ],
+  },
+  // Added 2026-12-13: kitchen, bathroom, hazardous and bulky.
+  // Kitchen and food
+  {
+    slug: 'tea-bags',
+    name: 'Tea bags',
+    bin: 'general',
+    aliases: ['tea bag', 'teabags', 'tea leaves', 'used tea'],
+    answer:
+      'Tea bags go in the general waste bin. Many are made with plastic and have staples, so they cannot be composted. Loose tea leaves can go in a FOGO bin.',
+    prepare: ['Tip loose leaves into the FOGO bin or home compost'],
+    varies:
+      'The ACT says plastic-free tea bags can go in a home compost. FOGO rules differ between councils, so check yours.',
+    sources: [
+      {
+        name: 'NSW EPA: FOGO frequently asked questions',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/FOGO-information-for-households/FOGO-frequently-asked-questions',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/t/tea-bags',
+      },
+    ],
+  },
+  {
+    slug: 'coffee-grounds',
+    name: 'Coffee grounds',
+    bin: 'organics',
+    organics: 'food',
+    aliases: ['coffee grinds', 'used coffee', 'espresso grounds', 'coffee'],
+    answer:
+      'Used coffee grounds go in the food and garden organics (FOGO) bin. If you do not have one, compost them at home or put them in the general waste bin.',
+    varies:
+      'Coffee grounds cannot go in a green bin that takes garden waste only, as in the ACT. Check whether your green bin accepts food.',
+    sources: [
+      {
+        name: 'NSW EPA: FOGO frequently asked questions',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/FOGO-information-for-households/FOGO-frequently-asked-questions',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/coffee-grounds',
+      },
+    ],
+  },
+  {
+    slug: 'eggshells',
+    name: 'Eggshells',
+    bin: 'organics',
+    organics: 'food',
+    aliases: ['egg shells', 'eggshell', 'egg shell'],
+    answer:
+      'Eggshells are food scraps, so they go in the FOGO bin or your home compost. If you have neither, put them in the general waste bin.',
+    varies:
+      'Food scraps cannot go in a green bin that takes garden waste only. Check whether your council has a FOGO service.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/food',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/f/food-waste',
+      },
+    ],
+  },
+  {
+    slug: 'meat-and-bones',
+    name: 'Meat, bones and seafood',
+    bin: 'organics',
+    organics: 'food',
+    aliases: [
+      'bones',
+      'meat scraps',
+      'chicken bones',
+      'fish scraps',
+      'seafood shells',
+      'prawn shells',
+    ],
+    answer:
+      'Leftover meat, bones and seafood go in the FOGO bin, where they are commercially composted. If you do not have a FOGO bin, put them in the general waste bin.',
+    prepare: [
+      'Wrap them in newspaper or use your council’s compostable liner',
+      'Never use plastic bags',
+    ],
+    varies:
+      'Do not put meat or bones in a home compost or worm farm, as they attract pests. Food cannot go in a green bin that takes garden waste only.',
+    sources: [
+      {
+        name: 'Recycle Right WA: 3-bin FOGO',
+        url: 'https://recycleright.wa.gov.au/which-3-bin-fogo/',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/food',
+      },
+    ],
+  },
+  {
+    slug: 'corks',
+    name: 'Wine corks',
+    bin: 'general',
+    aliases: ['cork', 'wine cork', 'champagne cork', 'bottle cork', 'synthetic cork'],
+    answer:
+      'Corks do not go in the recycling bin. Natural corks can be recycled at a drop-off point; plastic (synthetic) corks go in the general waste bin.',
+    prepare: ['Remove any wire or foil'],
+    varies:
+      'Natural cork can go in a home compost, but not in your green bin unless your council says so. Plastic corks cannot be recycled anywhere in Australia.',
+    dropOff:
+      'Natural corks can go in ReCork pilot program collection units at participating Dan Murphy’s stores in the ACT, NSW, SA, Queensland, Tasmania and Victoria. Schools may want them for craft.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/corks',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/cork',
+      },
+    ],
+  },
+  {
+    slug: 'drinking-glasses-and-pyrex',
+    name: 'Drinking glasses and Pyrex',
+    bin: 'general',
+    aliases: [
+      'drinking glass',
+      'wine glass',
+      'Pyrex',
+      'glass cookware',
+      'ovenproof glass',
+      'glassware',
+    ],
+    answer:
+      'Drinking glasses, wine glasses and ovenproof glass like Pyrex never go in the recycling bin. They are heat-treated, so recycling plants cannot process them with bottles and jars. Wrap broken ones in paper and put them in the general waste bin.',
+    prepare: ['Wrap them in paper so no one is cut'],
+    dropOff: 'Donate, sell or give away glassware that is still in good condition.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/g/glass-bottles-and-jars',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+  {
+    slug: 'pots-and-pans',
+    name: 'Pots and pans',
+    bin: 'none',
+    aliases: ['saucepan', 'frying pan', 'fry pan', 'baking tray', 'cookware', 'kitchenware'],
+    answer:
+      'Pots, pans and baking trays do not go in the recycling bin, which only takes metal packaging like cans. Give usable ones away, or take them to a scrap metal drop-off.',
+    varies:
+      'If you cannot reuse or recycle them, the ACT says broken items can go in the general waste bin as a last resort.',
+    dropOff:
+      'Many councils take scrap metal for free at their drop-off centres, and scrap metal dealers accept it too.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/p/pots-and-pans',
+      },
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/scrap-metals',
+      },
+    ],
+  },
+  {
+    slug: 'cutlery-and-scrap-metal',
+    name: 'Cutlery and scrap metal',
+    bin: 'none',
+    aliases: ['cutlery', 'knives and forks', 'scrap metal', 'screws', 'metal offcuts', 'old tools'],
+    answer:
+      'Metal cutlery and other scrap metal do not go in the recycling bin, which only takes metal packaging like cans and foil. Give usable items away, or take them to a scrap metal drop-off.',
+    prepare: ['Put small pieces like screws and bolts in a metal tin before dropping them off'],
+    varies:
+      'Very small bits of metal, such as hinges, can go in the general waste bin. Many councils collect larger metal items in a bulky waste collection.',
+    dropOff:
+      'Many councils take scrap metal for free at their drop-off centres, and scrap metal dealers accept it too.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/scrap-metals',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/m/metal',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+
+  // Bathroom and personal
+  {
+    slug: 'toothbrushes',
+    name: 'Toothbrushes and floss',
+    bin: 'general',
+    aliases: ['toothbrush', 'dental floss', 'electric toothbrush', 'toothbrush heads'],
+    answer:
+      'Plastic toothbrushes, toothpaste tubes and floss go in the general waste bin, never the recycling bin. They are made of mixed materials that cannot be separated.',
+    varies:
+      'Electric toothbrushes have batteries inside, so they never go in any bin. Take out the battery if you can, or take the whole brush to a hazardous waste or embedded battery drop-off.',
+    dropOff:
+      'Specialty programs, such as TerraCycle, take toothbrushes, toothpaste tubes and floss containers at free drop-off points.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/d/dental-products',
+      },
+      {
+        name: 'NSW EPA: Embedded batteries',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/embedded-batteries',
+      },
+    ],
+  },
+  {
+    slug: 'cosmetics',
+    name: 'Make-up and cosmetic containers',
+    bin: 'general',
+    aliases: ['makeup', 'make-up', 'lipstick', 'mascara', 'sunscreen tube', 'compact'],
+    answer:
+      'Most make-up containers, like lipsticks, mascara, compacts and squeezy tubes, go in the general waste bin. They are made of mixed materials that recycling plants cannot sort.',
+    varies:
+      'Empty plain bottles, such as shampoo bottles, and empty aerosols can go in the recycling bin. The ACT also accepts empty glass tubs larger than a credit card, with the lid off.',
+    dropOff:
+      'Some pharmacies and beauty retailers collect empty make-up containers for recycling, for example through TerraCycle.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/cosmetic-tubes',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'hair',
+    name: 'Hair and pet fur',
+    bin: 'general',
+    aliases: ['human hair', 'pet hair', 'dog hair', 'fur', 'hair clippings'],
+    answer:
+      'Hair and pet fur go in the general waste bin. You can also put them in a home compost or worm farm.',
+    varies: 'The ACT says hair must not go in the recycling, garden or FOGO bin.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/h/hair',
+      },
+    ],
+  },
+  {
+    slug: 'spectacles',
+    name: 'Glasses (spectacles and sunglasses)',
+    bin: 'none',
+    aliases: ['glasses', 'eyeglasses', 'reading glasses', 'sunglasses', 'prescription glasses'],
+    answer:
+      'Glasses never go in the recycling bin. Donate glasses in good condition. Broken ones can be recycled at a drop-off, or put in the general waste bin.',
+    dropOff:
+      'Lions Recycle for Sight collects glasses in good condition at Specsavers and HCF Eyecare stores. Opticycle recycles broken glasses and contact lenses at Specsavers stores.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/glasses',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/g/glassesspectacles',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'cotton-buds',
+    name: 'Cotton buds and cotton balls',
+    bin: 'general',
+    aliases: ['cotton bud', 'Q-tips', 'cotton tips', 'cotton swabs', 'cotton balls', 'cotton wool'],
+    answer:
+      'Used cotton buds and cotton balls go in the general waste bin. They cannot be recycled.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/n/not-recyclable',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+  {
+    slug: 'sanitary-products',
+    name: 'Pads and tampons',
+    bin: 'general',
+    aliases: [
+      'sanitary products',
+      'tampons',
+      'pads',
+      'sanitary pads',
+      'period products',
+      'panty liners',
+      'incontinence pads',
+    ],
+    answer:
+      'Used pads, tampons, panty liners and incontinence pads go in the general waste bin. Never flush them, even if the pack says flushable.',
+    prepare: ['Wrap them before putting them in the bin'],
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/s/sanitary-products',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+
+  // Hazardous and special
+  {
+    slug: 'vapes',
+    name: 'Vapes and e-cigarettes',
+    bin: 'none',
+    aliases: ['vape', 'e-cigarette', 'e-cig', 'vape pen', 'disposable vape', 'vapes'],
+    answer:
+      'Vapes never go in any household bin. Their lithium batteries can explode and start fires in garbage trucks and recycling plants.',
+    prepare: [
+      'Never try to take the battery out of a single-use vape',
+      'If your vape has an easily removable battery, take it out and recycle it at a battery drop-off',
+    ],
+    varies:
+      'Drop-off options differ by state and council. The B-cycle battery program does not take single-use vapes.',
+    dropOff:
+      'Take vapes to your council’s hazardous waste drop-off. In NSW, Household Chemical CleanOut events and some Community Recycling Centres accept them; in the ACT, the Mugga Lane and Mitchell Resource Management Centres do. The pods and e-liquid from refillable vapes can go to pharmacies in the Return Unwanted Medicines program (call first).',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/vapes',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/cigarette-butts',
+      },
+      {
+        name: 'NSW EPA: Household Chemical CleanOut',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/household-chemical-cleanout',
+      },
+    ],
+  },
+  {
+    slug: 'car-batteries',
+    name: 'Car batteries',
+    bin: 'none',
+    aliases: [
+      'car battery',
+      'lead acid battery',
+      'motorbike battery',
+      'boat battery',
+      'vehicle battery',
+    ],
+    answer:
+      'Car batteries never go in any household bin. They contain lead and sulphuric acid, which are hazardous. They can be recycled for free.',
+    dropOff:
+      'Most car workshops, scrap metal dealers and service stations take old car batteries, and so do many battery retailers when you buy a new one. Council chemical drop-offs, such as NSW Community Recycling Centres, also accept them.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/lead-acid-batteries',
+      },
+      {
+        name: 'NSW EPA: Household Chemical CleanOut',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/household-chemical-cleanout',
+      },
+    ],
+  },
+  {
+    slug: 'motor-oil',
+    name: 'Motor oil',
+    bin: 'none',
+    aliases: ['engine oil', 'sump oil', 'car oil', 'used oil', 'oil change'],
+    answer:
+      'Used motor oil never goes in any bin, down the drain or on the ground. Just one litre can pollute a million litres of water. It can be cleaned and reused.',
+    prepare: ['Pour it into an empty oil container with a lid', 'Do not mix anything into it'],
+    dropOff:
+      'Many council drop-off centres and transfer stations take used motor oil, often for free. Selected Supercheap Auto stores also take it (limits apply). Call ahead to check.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/motor-oil',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/m/motor-oil',
+      },
+    ],
+  },
+  {
+    slug: 'tyres',
+    name: 'Tyres',
+    bin: 'none',
+    aliases: ['tyre', 'tires', 'car tyres', 'old tyres', 'truck tyres'],
+    answer:
+      'Car and truck tyres never go in household bins. Leave old tyres with the retailer when you buy new ones, or take them to a drop-off.',
+    varies:
+      'Bicycle tyres are not part of tyre recycling programs; the ACT says they can go in the general waste bin.',
+    dropOff:
+      'Retailers and mechanics accredited by Tyre Stewardship Australia send old tyres for recycling. Council drop-off centres take spare tyres, usually for a fee.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/tyres',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/t/tyres',
+      },
+    ],
+  },
+  {
+    slug: 'pool-and-garden-chemicals',
+    name: 'Pool and garden chemicals',
+    bin: 'none',
+    aliases: [
+      'pool chlorine',
+      'pool chemicals',
+      'weed killer',
+      'pesticides',
+      'herbicide',
+      'fertiliser',
+    ],
+    answer:
+      'Pool chemicals, weed killers, pesticides and other household chemicals never go in any household bin or down the drain. Take them to a free household chemical drop-off.',
+    prepare: [
+      'Never mix chemicals together',
+      'Keep them in their original, sealed containers',
+      'Label any unknown chemical “unknown”',
+    ],
+    dropOff:
+      'Free household chemical drop-offs include NSW Household Chemical CleanOut events and Community Recycling Centres, the ACT’s resource management centres and South Australia’s household hazardous waste depots. NSW and the ACT accept up to 20 litres at a time.',
+    sources: [
+      {
+        name: 'NSW EPA: Household Chemical CleanOut',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/household-chemical-cleanout',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/chemicals',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'fire-extinguishers',
+    name: 'Fire extinguishers',
+    bin: 'none',
+    aliases: ['fire extinguisher', 'extinguisher', 'fire blanket extinguisher'],
+    answer:
+      'Fire extinguishers never go in any household bin. They are hazardous waste and go to a household chemical drop-off.',
+    varies:
+      'In South Australia, old yellow halon extinguishers can be handed in at any fire station; fire stations do not take other types.',
+    dropOff:
+      'NSW Community Recycling Centres and Household Chemical CleanOut events, the ACT’s resource management centres (up to 10 free) and SA’s household hazardous waste depots take them for free.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/f/fire-extinguishers',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'NSW EPA: Household Chemical CleanOut',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/household-chemical-cleanout',
+      },
+    ],
+  },
+  {
+    slug: 'smoke-alarms',
+    name: 'Smoke alarms',
+    bin: 'general',
+    aliases: ['smoke alarm', 'smoke detector', 'smoke detectors', 'fire alarm'],
+    answer:
+      'In most states, household smoke alarms can go in the general waste bin. Take the battery out first, and never pull the alarm apart, because it may hold a tiny amount of radioactive material.',
+    prepare: [
+      'Take the battery out and recycle it at a battery drop-off',
+      'Do not take the alarm apart',
+    ],
+    varies:
+      'This differs by state. Victoria and South Australia allow whole alarms in the general waste bin (SA allows up to 2 a week). The ACT and some NSW councils, such as Penrith, say they must not go in any household bin; take them to a drop-off instead.',
+    dropOff:
+      'NSW Community Recycling Centres and Household Chemical CleanOut events, and the ACT’s Mugga Lane and Mitchell Resource Management Centres, take smoke alarms for free.',
+    sources: [
+      {
+        name: 'Victorian Department of Health: Domestic smoke detectors',
+        url: 'https://www.health.vic.gov.au/radiation/domestic-smoke-detectors',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/s/smoke-alarms',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+  {
+    slug: 'printer-cartridges',
+    name: 'Printer cartridges',
+    bin: 'none',
+    aliases: ['ink cartridge', 'toner cartridge', 'printer ink', 'toner', 'inkjet cartridge'],
+    answer:
+      'Printer cartridges do not go in the recycling or general waste bin. Recycle them for free through Cartridges 4 Planet Ark.',
+    dropOff:
+      'Drop empty inkjet and laser cartridges and toner bottles at any Officeworks, or at participating Australia Post, Harvey Norman, The Good Guys, JB Hi-Fi, Office National and Office Products Depot stores. There are more than 1,600 drop-off points.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/cartridges',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/i/ink-cartridges',
+      },
+    ],
+  },
+  {
+    slug: 'fluorescent-tubes',
+    name: 'Fluorescent tubes and CFL globes',
+    bin: 'none',
+    aliases: [
+      'fluoro tube',
+      'fluorescent light',
+      'CFL',
+      'energy saving globe',
+      'fluorescent globe',
+    ],
+    answer:
+      'Fluorescent tubes and compact fluorescent (CFL) globes never go in the recycling or general waste bin. They contain mercury, so take them to a drop-off.',
+    dropOff:
+      'Many councils take fluorescent tubes and globes at their drop-off centres, including NSW Community Recycling Centres and Household Chemical CleanOut events, and the ACT’s resource management centres (up to 10). In SA, Mitre 10 and IKEA take household globes.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/fluorescent-lights',
+      },
+      {
+        name: 'NSW EPA: Household Chemical CleanOut',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/household-chemical-cleanout',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'x-ray-films',
+    name: 'X-ray films',
+    bin: 'none',
+    aliases: ['x-ray', 'x-rays', 'xray', 'medical imaging film', 'scans'],
+    answer:
+      'Old x-ray films do not go in the recycling or general waste bin. They contain silver that can be recovered, so take them to a drop-off.',
+    prepare: ['Remove your personal information from them first'],
+    dropOff:
+      'The ACT’s Mugga Lane and Mitchell Resource Management Centres have x-ray recycling bins, and SA residents can take them to Ecocycle in Gillman. Elsewhere, check with your council.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/x/x-rays',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/x-rays',
+      },
+    ],
+  },
+  {
+    slug: 'asbestos',
+    name: 'Asbestos and fibro',
+    bin: 'none',
+    aliases: ['fibro', 'asbestos sheeting', 'asbestos cement'],
+    answer:
+      'Asbestos never goes in any bin, skip or bulky waste collection. Breathing in its fibres can cause fatal disease. It can only be disposed of at licensed facilities.',
+    prepare: [
+      'Do not break, cut, drill or sand anything that may contain asbestos',
+      'Use a licensed asbestos removalist where possible (it is required by law in the ACT)',
+      'Packed asbestos must be wrapped in two layers of plastic at least 0.2 mm thick',
+    ],
+    varies:
+      'Rules on who can remove asbestos and how much a household can drop off differ by state. In the ACT, a licensed removalist must remove it from your home.',
+    dropOff:
+      'Only certain landfills accept asbestos, and most need a booking. Contact your council or state work safety regulator first.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/asbestos',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/a/asbestos',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+
+  // Bulky and garden
+  {
+    slug: 'mattresses',
+    name: 'Mattresses',
+    bin: 'none',
+    aliases: ['mattress', 'old mattress', 'ensemble base', 'bed base'],
+    answer:
+      'Mattresses do not go in any household bin. Recycle them through a mattress recycler or your council’s bulky waste collection; their springs, foam and timber can be reused.',
+    dropOff:
+      'Ask the retailer to take your old mattress when you buy a new one. Mattress recyclers, such as Soft Landing, usually charge a small fee. Many councils collect mattresses in bulky or hard waste collections.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/mattresses',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/m/mattresses',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'furniture',
+    name: 'Furniture',
+    bin: 'none',
+    aliases: ['couch', 'sofa', 'table', 'chairs', 'wardrobe', 'bulky waste'],
+    answer:
+      'Furniture does not go in any household bin. Sell or donate pieces in good condition, and book a council bulky waste collection for the rest.',
+    varies:
+      'Never leave furniture in public places or outside a charity: that is illegal dumping, and fines apply.',
+    dropOff:
+      'Most councils run a bulky or hard waste collection. Metal furniture can go to scrap metal recyclers.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/f/furniture-metal,-plastic-and-wood',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+    ],
+  },
+  {
+    slug: 'fridges-and-whitegoods',
+    name: 'Fridges and whitegoods',
+    bin: 'none',
+    aliases: ['fridge', 'freezer', 'washing machine', 'dishwasher', 'dryer', 'whitegoods'],
+    answer:
+      'Fridges, freezers, washing machines and other whitegoods do not go in any household bin. Fridges and freezers must have their refrigerant gas removed, so they need to go to a recycler.',
+    prepare: ['Take the doors off fridges and freezers left out for collection'],
+    dropOff:
+      'Sell or donate working appliances. Many councils collect whitegoods in a bulky waste collection or take them at their drop-off centres, and some retailers take the old one when they deliver a new one.',
+    sources: [
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/whitegoods',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/f/fridges-and-freezers',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'timber',
+    name: 'Timber and building waste',
+    bin: 'none',
+    aliases: ['wood', 'timber offcuts', 'treated timber', 'fence palings', 'MDF', 'building waste'],
+    answer:
+      'Timber, fencing and other building waste do not go in household bins. Give away reusable timber, or take it to a council drop-off centre (fees usually apply).',
+    varies:
+      'Treated timber must never go in the green bin. Some councils take short timber offcuts in hard waste collections; in South Australia, councils may accept lengths up to 1.5 metres.',
+    dropOff:
+      'Council resource recovery centres and building material recyclers take timber, usually for a fee.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/t/timber',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'soil-and-rocks',
+    name: 'Soil, rocks and turf',
+    bin: 'none',
+    aliases: ['soil', 'dirt', 'rocks', 'stones', 'turf', 'potting mix'],
+    answer:
+      'Soil, rocks, gravel and lawn turf do not go in household bins. Give them away, or take them to a drop-off centre or landscape recycler (fees usually apply).',
+    dropOff:
+      'Landscape suppliers and construction recyclers often accept clean soil and rocks for reuse. Contaminated soil needs approval from your state’s environment protection authority.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/s/soil',
+      },
+      {
+        name: 'ACT Recyclopaedia: Rocks',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/r/rocks-large-garden-rocks',
+      },
+      {
+        name: 'Planet Ark RecyclingNearYou',
+        url: 'https://recyclingnearyou.com.au/material/home/food',
+      },
+    ],
+  },
+  {
+    slug: 'garden-hoses',
+    name: 'Garden hoses and irrigation pipe',
+    bin: 'general',
+    aliases: ['hose', 'garden hose', 'hosepipe', 'irrigation pipe', 'poly pipe', 'drip line'],
+    answer:
+      'Garden hoses and irrigation pipe go in the general waste bin, never the recycling bin. They damage the machines at recycling plants.',
+    prepare: ['Cut them into short lengths'],
+    dropOff: 'Give away hoses that still work.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/g/garden-hoses,-tools-and-equipment',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+      {
+        name: 'Recycle Right WA: 3-bin FOGO',
+        url: 'https://recycleright.wa.gov.au/which-3-bin-fogo/',
+      },
+    ],
+  },
+  {
+    slug: 'kitty-litter',
+    name: 'Kitty litter',
+    bin: 'general',
+    aliases: ['cat litter', 'kitty litter', 'pet litter', 'cat poo'],
+    answer:
+      'Used kitty litter goes in the general waste bin, bagged. Do not put it in the recycling bin, even if it is made from paper.',
+    prepare: ['Bag it so it does not spill'],
+    varies:
+      'NSW rules ban any kind of cat litter from the FOGO bin. South Australia allows certified compostable kitty litter in the green bin.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/k/kitty-litter',
+      },
+      {
+        name: 'NSW EPA: FOGO frequently asked questions',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/FOGO-information-for-households/FOGO-frequently-asked-questions',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'vacuum-dust',
+    name: 'Vacuum cleaner dust and lint',
+    bin: 'general',
+    aliases: ['vacuum dust', 'vacuum bag', 'dryer lint', 'lint', 'dust'],
+    answer:
+      'Vacuum cleaner dust, vacuum bags and dryer lint go in the general waste bin. They can contain chemicals and microplastics, so they do not go in the FOGO bin.',
+    sources: [
+      {
+        name: 'NSW EPA: What can and can’t go in your FOGO bin',
+        url: 'https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/household-recycling-overview/what-can-go-in-your-fogo-bin',
+      },
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/v/vacuum-cleaner-debrisdust',
+      },
+    ],
+  },
+  {
+    slug: 'ash',
+    name: 'Ash from fireplaces and barbecues',
+    bin: 'general',
+    aliases: ['ashes', 'fireplace ash', 'wood ash', 'charcoal', 'BBQ ash'],
+    answer:
+      'Ash goes in the general waste bin, but only once it is completely cold and no longer smouldering.',
+    prepare: ['Let it cool completely', 'Bag it'],
+    varies:
+      'The ACT says not to put ash in a home compost or worm farm, as it harms plants and worms. South Australia says cold charcoal ash can go in a home compost or worm farm.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/a/ash',
+      },
+      { name: 'Green Industries SA Which Bin', url: 'https://www.whichbin.sa.gov.au/a-z-items' },
+    ],
+  },
+  {
+    slug: 'cigarette-butts',
+    name: 'Cigarette butts',
+    bin: 'general',
+    aliases: ['cigarette butt', 'cigarettes', 'cigars', 'smokes', 'durries'],
+    answer:
+      'Put cigarette butts and cigars in the general waste bin, only once they are fully out and cold. They cannot be recycled or composted.',
+    varies: 'Vapes are different: they contain batteries and never go in any household bin.',
+    sources: [
+      {
+        name: 'ACT Recyclopaedia',
+        url: 'https://www.cityservices.act.gov.au/recyclopaedia/items/c/cigarette-butts',
+      },
+      {
+        name: 'Penrith City Council: A–Z of waste and recycling',
+        url: 'https://penrithcity.nsw.gov.au/waste-environment/waste/a-z-of-waste-recycling',
       },
     ],
   },
